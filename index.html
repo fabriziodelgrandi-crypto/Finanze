@@ -64,7 +64,7 @@ nav a{flex:none;max-width:none;place-items:center start;padding-inline:16px;font
 <style>
 main{padding-block:20px}section{display:grid;gap:16px}
 .cols{display:grid;gap:16px;align-items:start}@media(min-width:900px){.cols{grid-template-columns:1fr 1fr}}
-.steps{display:grid;gap:10px;margin-top:14px}.steps button{background:var(--bg);text-align:left;padding:12px 16px}
+.steps{display:grid;gap:10px;margin-top:14px}.steps button{text-align:left;padding:12px 16px}
 .m6{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;height:150px;margin-top:14px}
 .m6 div{display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:13px}
 .m6 span{display:flex;align-items:flex-end;justify-content:center;gap:3px;flex:1}
@@ -73,31 +73,31 @@ main{padding-block:20px}section{display:grid;gap:16px}
 <main class="w">
 <section id="v-mese">
  <div class="panel" id="empty" hidden><h2>Iniziamo dal primo movimento</h2><p class="soft">Il riepilogo e il grafico si riempiono da soli man mano che aggiungi dati.</p>
-  <div class="steps"><button data-do="tx">Aggiungi una spesa o un'entrata</button><button data-do="imp">Importa l'estratto conto (PDF, CSV o Excel)</button><button data-go="budget">Imposta i budget del mese</button></div></div>
+  <div class="steps"><button class="p" data-do="tx">Aggiungi una spesa o un'entrata</button><button class="p" data-do="imp">Importa l'estratto conto (PDF, CSV o Excel)</button><button class="p" data-go="budget">Imposta i budget del mese</button></div></div>
  <div class="cols"><div class="panel"><h2>Dove vanno i soldi</h2><div id="where"></div></div>
  <div style="display:grid;gap:16px"><div class="panel"><h2>Prossime scadenze</h2><div id="soon" class="list"></div></div>
  <div class="panel"><h2>Ultimi sei mesi</h2><p class="sm soft">A sinistra le entrate, a destra in azzurro le uscite</p><div class="m6" id="m6"></div></div></div></div>
 </section>
 
 <section id="v-movimenti" hidden>
- <div class="row" style="flex-wrap:wrap"><h2>Movimenti</h2><div><button data-do="imp">Importa</button> <button id="exp" hidden>Esporta CSV</button></div></div>
+ <div class="row" style="flex-wrap:wrap"><h2>Movimenti</h2><div><button class="p" data-do="imp">Importa</button> <button class="p" id="exp" hidden>Esporta CSV</button></div></div>
  <div class="cols" style="gap:10px"><input id="s-q" type="search" placeholder="Cerca in tutti i mesi" aria-label="Cerca"><select id="s-c" aria-label="Categoria"></select></div>
  <div id="txs"></div>
- <div class="panel"><h2>Copia di sicurezza</h2><p class="soft" style="margin:6px 0 12px">I dati sono solo su questo dispositivo. Salva ogni tanto una copia su iCloud Drive.</p><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="p" id="bk">Salva copia</button><button id="rs" style="background:var(--bg)">Ripristina</button><input type="file" id="rf" accept=".json,application/json" hidden></div></div>
+ <div class="panel"><h2>Copia di sicurezza</h2><p class="soft" style="margin:6px 0 12px">I dati sono solo su questo dispositivo. Salva ogni tanto una copia su iCloud Drive.</p><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="p" id="bk">Salva copia</button><button class="p" id="rs">Ripristina</button><input type="file" id="rf" accept=".json,application/json" hidden></div></div>
 </section>
 
 <section id="v-budget" hidden>
- <div class="row"><h2>Budget mensile</h2><button data-do="cat">Nuova categoria</button></div>
+ <div class="row"><h2>Budget mensile</h2><button class="p" data-do="cat">Nuova categoria</button></div>
  <div class="panel" id="btot"></div><div class="panel list" id="buds"></div>
 </section>
 
 <section id="v-obiettivi" hidden>
- <div class="row"><h2>Obiettivi di risparmio</h2><button data-do="goal">Nuovo obiettivo</button></div>
+ <div class="row"><h2>Obiettivi di risparmio</h2><button class="p" data-do="goal">Nuovo obiettivo</button></div>
  <div class="cols" id="goals"></div><p class="sm soft">Quello che metti da parte qui non conta come spesa del mese.</p>
 </section>
 
 <section id="v-scadenze" hidden>
- <div class="row"><h2>Abbonamenti e scadenze</h2><button data-do="sub">Nuova scadenza</button></div>
+ <div class="row"><h2>Abbonamenti e scadenze</h2><button class="p" data-do="sub">Nuova scadenza</button></div>
  <div class="panel" id="stot"></div><div id="subs" style="display:grid;gap:12px"></div>
 </section>
 </main>
@@ -122,7 +122,7 @@ form{display:grid;gap:14px;margin-top:14px}label{display:grid;gap:5px;font-weigh
  <p class="soft" style="margin-top:8px">Scegli il file della banca: PDF, CSV o Excel. Viene letto su questo dispositivo, senza inviarlo a nessuno. Prima di salvare controlli tutto tu.</p>
  <form id="ifrm"><label>File<input type="file" id="file" accept=".pdf,.csv,.txt,.tsv,.xlsx,.xls,application/pdf,text/csv" style="padding:9px"></label><p id="ierr" class="red" role="alert"></p>
  <div id="imap" hidden style="display:grid;gap:12px"><h3>Colonne riconosciute</h3><div class="two" id="mcols"></div><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="inv">Le spese sono scritte in positivo (tipico delle carte)</label>
- <p id="ichk" class="panel" style="padding:12px" hidden></p><p id="isum"></p><div id="irows"></div><button type="button" id="more">Mostra altri</button></div>
+ <p id="ichk" class="panel" style="padding:12px" hidden></p><p id="isum"></p><div id="irows"></div><button type="button" class="p" id="more">Mostra altri</button></div>
  <div class="row"><button type="button" id="icancel">Annulla</button><button class="p" id="iok" disabled>Importa</button></div></form></dialog>
 
 <script>
@@ -213,10 +213,10 @@ budget(){const by={};for(const t of txs(S.m))if(t.t==='u')by[t.c]=(by[t.c]||0)+t
  $('btot').innerHTML=B?`<div class="row"><span>${U>B?'Oltre il budget di':'Ti restano'}</span><strong style="font-size:28px" class="${U>B?'red':''}">${E(Math.abs(B-U))}</strong></div><div class="bar"><i class="${U>B?'over':''}" style="width:${Math.min(100,U/B*100)}%"></i></div><p class="sm soft" style="margin-top:6px">${E(U)} spesi su ${E(B)}, nelle categorie con un budget</p>`:'<p>Tocca una categoria e scrivi quanto vuoi spendere al massimo ogni mese.</p>';
  $('buds').innerHTML=l.map(c=>{const u=by[c.id]||0;return`<button class="item" data-cat="${esc(c.id)}"><span class="g"><span class="row"><b>${esc(c.n)}</b><span class="${c.b&&u>c.b?'red':''}">${c.b?`${E0(u)} di ${E0(c.b)}`:u?E0(u):'<span class="soft sm">Imposta</span>'}</span></span>${c.b?`<div class="bar"><i class="${u>c.b?'over':''}" style="width:${Math.min(100,u/c.b*100)}%"></i></div>`:''}</span></button>`}).join('')},
 obiettivi(){$('goals').innerHTML=Object.entries(S.goals).map(([id,g])=>{const s=saved(g),left=g.a-s,m=g.by?Math.max(1,(+g.by.slice(0,4)-new Date().getFullYear())*12+ +g.by.slice(5,7)-new Date().getMonth()-1):0;
- return`<div class="panel"><div class="row"><h3>${esc(g.n)}</h3><button class="q" data-goal="${esc(id)}">Modifica</button></div><div style="font-size:30px;font-weight:700">${E(s)}</div><p class="soft">su ${E(g.a)}${g.by?' entro il '+dName(g.by):''}</p><div class="bar"><i style="width:${Math.max(0,Math.min(100,s/g.a*100))}%"></i></div><p style="margin:10px 0">${left<=0?'Obiettivo raggiunto.':g.by?g.by<today()?'La data è passata: mancano '+E(left)+'.':`Metti da parte ${E(Math.ceil(left/m))} al mese per arrivarci.`:`Mancano ${E(left)}.`}</p><div class="row"><button class="p g" data-add="${esc(id)}">Aggiungi</button><button class="g" style="background:var(--bg)" data-take="${esc(id)}">Preleva</button></div></div>`}).join('')||'<div class="panel"><p>Nessun obiettivo per ora. Può essere un viaggio, un fondo di emergenza, un acquisto importante.</p></div>'},
+ return`<div class="panel"><div class="row"><h3>${esc(g.n)}</h3><button class="q" data-goal="${esc(id)}">Modifica</button></div><div style="font-size:30px;font-weight:700">${E(s)}</div><p class="soft">su ${E(g.a)}${g.by?' entro il '+dName(g.by):''}</p><div class="bar"><i style="width:${Math.max(0,Math.min(100,s/g.a*100))}%"></i></div><p style="margin:10px 0">${left<=0?'Obiettivo raggiunto.':g.by?g.by<today()?'La data è passata: mancano '+E(left)+'.':`Metti da parte ${E(Math.ceil(left/m))} al mese per arrivarci.`:`Mancano ${E(left)}.`}</p><div class="row"><button class="p g" data-add="${esc(id)}">Aggiungi</button><button class="p g" data-take="${esc(id)}">Preleva</button></div></div>`}).join('')||'<div class="panel"><p>Nessun obiettivo per ora. Può essere un viaggio, un fondo di emergenza, un acquisto importante.</p></div>'},
 scadenze(){const l=subsL(),y=l.reduce((s,x)=>s+(+x.f?x.a*12/x.f:0),0);
  $('stot').innerHTML=y?`<div class="row"><span>In media al mese</span><strong style="font-size:28px">${E(Math.round(y/12))}</strong></div><p class="sm soft">${E(Math.round(y))} all'anno tra abbonamenti e spese fisse</p>`:'<p>Aggiungi abbonamenti, affitto, rate, assicurazioni e bollette per sapere cosa sta per arrivare.</p>';
- $('subs').innerHTML=l.map(s=>`<div class="panel"><div class="row"><h3>${esc(s.n)}</h3><strong>${E(s.a)}</strong></div><p class="soft">${FREQ[s.f]||''}, ${subLine(s)}</p><div class="row" style="margin-top:10px"><button data-pay="${esc(s.id)}" style="background:var(--bg)">Segna pagata</button><button class="q" data-sub="${esc(s.id)}">Modifica</button></div></div>`).join('')}};
+ $('subs').innerHTML=l.map(s=>`<div class="panel"><div class="row"><h3>${esc(s.n)}</h3><strong>${E(s.a)}</strong></div><p class="soft">${FREQ[s.f]||''}, ${subLine(s)}</p><div class="row" style="margin-top:10px"><button class="p" data-pay="${esc(s.id)}">Segna pagata</button><button class="q" data-sub="${esc(s.id)}">Modifica</button></div></div>`).join('')}};
 const draw=()=>{const l=txs(S.m),i=sum(l,'e'),u=sum(l,'u'),cm=today().slice(0,7),last=[cm,...Object.keys(S.mon)].sort().at(-1);
  $('mlabel').textContent=mName(S.m);$('next').disabled=S.m>=last;$('hero').hidden=S.v!=='mese';$('prev').parentNode.hidden=S.v==='obiettivi'||S.v==='scadenze';$('top').hidden=$('prev').parentNode.hidden;
  if(S.ready){$('bal').textContent=E(i-u);$('in').textContent=E(i);$('out').textContent=E(u);
