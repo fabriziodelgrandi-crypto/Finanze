@@ -1,4 +1,4 @@
-const C='finanze-13',F=['./','index.html','manifest.webmanifest','icona-180.png','icona-512.png','pdf.js','pdf.worker.js'];
+const C='finanze-14',F=['./','index.html','manifest.webmanifest','icona-euro-180.png','icona-euro-512.png','pdf.js','pdf.worker.js'];
 const XL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x.startsWith('finanze-')).map(x=>caches.delete(x)))).then(()=>clients.claim())));
