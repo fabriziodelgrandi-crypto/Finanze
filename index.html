@@ -85,10 +85,9 @@ main{padding-block:20px}section{display:grid;gap:16px}
 </style>
 <main class="w">
 <section id="v-home" aria-label="Home" hidden>
- <div class="hc blu" id="hh"></div>
- <div class="hg"><button class="hc gl" id="hw" data-go="mese"></button><button class="hc gl" id="ho" data-go="obiettivi"></button></div>
+ <div id="hh"></div>
  <div class="cols"><div class="hc gl"><div class="row"><h3>In arrivo</h3><button class="q lk" data-go="scadenze">Abbonamenti</button></div><p id="hdt" class="sm soft"></p><div id="hd" class="list"></div></div>
- <div class="hc gl"><div class="row"><h3>Ultimi movimenti</h3><button class="q lk" data-go="movimenti">Vedi tutti</button></div><div id="hl" class="list"></div></div></div>
+ <div class="hg"><button class="hc gl" id="ho" data-go="obiettivi"></button><button class="hc gl" id="hw" data-go="mese"></button></div></div>
 </section>
 <section id="v-mese">
  <div class="panel" id="day" hidden><div class="row"><button id="dp" class="ar" aria-label="Giorno precedente con movimenti">‹</button><h2 id="dn" aria-live="polite" style="text-align:center;font:700 var(--t2) var(--ff)"></h2><button id="dx" class="ar" aria-label="Giorno successivo con movimenti">›</button></div>
@@ -177,7 +176,12 @@ dialog button:not(.p):not(.q),.seg :not(:checked)+span{background:#0b2f5514}
 .htk{height:9px;border-radius:9px;background:#ffffff40;margin:12px 0 7px;overflow:hidden}.htk i{display:block;height:100%;border-radius:9px;background:#fff}.gl .htk{background:#0b2f5520}.gl .htk i{background:linear-gradient(90deg,#4be3a0,#12965a)}
 .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:84px;margin-top:10px}.wk div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font:500 var(--et) var(--ff)}.wk i{width:100%;border-radius:5px;background:linear-gradient(#38b6ff,#0a72c4)}.wk .z{background:#0b2f5520}.wk .ora{font-weight:700;color:var(--acc)}
 .ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;color:#fff}.lk{color:var(--acc)}
-.blu .wb{background:#fff;color:#084a80}.blu .row{align-items:flex-end;flex-wrap:wrap;gap:4px 12px}
+.onda{margin:-20px calc(-1*max(16px,4vw)) 0;padding:22px max(16px,4vw) 182px;overflow:hidden;position:relative;border-radius:0 0 34px 34px}
+.onda.solo{padding-bottom:26px}.onda>*{position:relative}.onda>svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:170px}
+.wb{background:#fff;color:#084a80}.wc{background:#ffffff33;color:#fff;border-radius:99px;font:500 var(--sec) var(--ff)}
+.chip{display:inline-block;background:#ffffff2e;border-radius:99px;padding:6px 13px;font:500 var(--sec) var(--ff)}
+.onda+.hc{margin-top:-66px;width:auto;background:#ffffffdb;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}.verde{color:#0f7a50}
+@media(min-width:700px) and (min-height:500px){.onda{margin:0;border-radius:28px;padding:26px 28px 186px}.onda.solo{padding-bottom:28px}.onda+.hc{margin:-72px 24px 0}}
 @media(prefers-reduced-transparency:reduce){.panel,#bar,nav,dialog,input,select{background-color:#fff}#fab{background:#0a72c4}body::before{display:none}}
 </style>
 <script>
@@ -274,6 +278,8 @@ const NEW=['rata_auto','gpl','benzina','prestito','regalo','regalo_e'];let skip=
 const recat=()=>{const act=new Set(cats().filter(c=>!c.x).map(c=>c.id));return all().flatMap(t=>{if(!t.s||!['altro','trasporti','altre','prestito'].includes(t.c))return[];const c=(t.t==='e'?RIN:RULES).find(x=>x[1].test((t.n||'').toLowerCase()))?.[0];return c!==t.c&&NEW.includes(c)&&act.has(c)?[{t,c}]:[]})};
 /* conto: saldo scritto dall'utente piu i movimenti arrivati dopo */
 const conto=()=>{const c=S.cfg.conto;if(!c)return null;const t=today();let b=c.a;for(const x of all()){if(!((x.d>c.d&&x.d<=t)||(x.d===c.d&&!x.s&&(x.ts||0)>c.ts)))continue;const v=x.t==='g'?x.z:x.t;b+=v==='e'?x.a:v==='u'?-x.a:0}return b};
+/* saldo giorno per giorno negli ultimi 30 giorni, ricostruito dai movimenti */
+const linea=()=>{const t=today(),A=all(),v=x=>{const k=x.t==='g'?x.z:x.t;return k==='e'?x.a:k==='u'?-x.a:0},o=[],now=conto();for(let i=30;i>=0;i--){const q=new Date();q.setDate(q.getDate()-i);const d=iso(q);o.push(now-A.reduce((s,x)=>s+(x.d>d&&x.d<=t?v(x):0),0))}return o};
 const payDay=()=>{const g=+(S.cfg.conto?.g||0),t=today(),at=m=>m+'-'+p2(g?Math.min(g,days(m)):days(m)),st=all().filter(x=>x.t==='e'&&x.c==='stipendio'&&x.d<=t),got=p=>st.some(x=>gap(x.d,p)<=4&&gap(x.d,p)>=-4);let m=t.slice(0,7);while(at(m)<t||got(at(m)))m=mAdd(m,1);return{next:at(m),prev:at(mAdd(m,-1))}};
 /* pagamenti non ancora usciti dal conto, fino al giorno prima di "to" */
 const dueTo=to=>{const c=S.cfg.conto,t=today(),used=new Set(),tx=all().filter(x=>x.t==='u'),hit=(a,d)=>{const x=tx.filter(q=>q.a===a&&!used.has(q.id)&&Math.abs(gap(q.d,d))<=6).sort((p,q)=>Math.abs(gap(p.d,d))-Math.abs(gap(q.d,d)))[0];if(x)used.add(x.id);return x},o=[];
@@ -287,17 +293,17 @@ const ico=c=>{const[p,k]=IC[c]||['dots',Gr];return`<span class="ic" style="backg
 const rel=d=>{const g=gap(today(),d);return g===0?'oggi':g===1?'domani':g===-1?'ieri':g>1&&g<7?fmt(d,{weekday:'long',day:'numeric'}):dName(d)};
 const R={
 home(){const c=S.cfg.conto,t=today(),pd=payDay(),due=dueTo(pd.next),D=due.reduce((s,x)=>s+x.a,0);
- if(!S.ready)$('hh').innerHTML='<p>Carico i tuoi dati…</p>';
- else if(!c)$('hh').innerHTML='<div class="hs">Puoi spendere</div><div class="hn" style="margin:4px 0 8px">Quanto hai sul conto?</div><p>Scrivi il saldo una volta: l\'app lo aggiorna con i movimenti, toglie i pagamenti in arrivo e ti dice quanto puoi spendere fino allo stipendio.</p><button class="wb" data-cfg="1" style="margin-top:14px">Scrivi il saldo</button>';
- else{const b=conto(),f=b-D,n=gap(t,pd.next),tot=Math.max(1,gap(pd.prev,pd.next)),el=Math.min(100,Math.max(0,(tot-n)/tot*100)),q=dName(pd.next);
-  $('hh').innerHTML=`<div class="hs">${f<0?'Ti mancano per arrivare al ':'Puoi spendere fino al '}${q}</div><div class="hb">${E(Math.abs(f))}</div><div class="htk"><i style="width:${el}%"></i></div><div class="row hs"><span>${f<0?'I pagamenti in arrivo superano il saldo':n>1?E(Math.floor(f/n))+' al giorno':''}</span><span>${n===0?'stipendio previsto oggi':n===1?'stipendio domani':'stipendio tra '+n+' giorni'}</span></div><div class="row" style="margin-top:14px;align-items:center"><span>Sul conto <b>${E(b)}</b><br>In arrivo <b>${D?'−':''}${E(D)}</b></span><button class="wb" data-cfg="1">Correggi saldo</button></div>`}
+ if(!S.ready)$('hh').innerHTML='<div class="blu onda solo"><p>Carico i tuoi dati…</p></div>';
+ else if(!c)$('hh').innerHTML='<div class="blu onda solo"><div class="hs">Sul conto</div><div class="hn" style="margin:4px 0 8px">Quanto hai adesso?</div><p>Scrivi il saldo una volta: l\'app lo aggiorna con i movimenti, toglie i pagamenti in arrivo e ti dice quanto puoi spendere fino allo stipendio.</p><button class="wb" data-cfg="1" style="margin-top:14px">Scrivi il saldo</button></div>';
+ else{const b=conto(),f=b-D,n=gap(t,pd.next),q=dName(pd.next),l=txs(t.slice(0,7)).filter(x=>x.d<=t),L=linea(),lo=Math.min(...L),hi=Math.max(...L),X=i=>i/(L.length-1)*400,Y=v=>hi===lo?60:14+(hi-v)/(hi-lo)*82,P=L.map((v,i)=>{const x=X(i).toFixed(1),y=Y(v).toFixed(1);if(!i)return`M${x} ${y}`;const m=((X(i)+X(i-1))/2).toFixed(1);return`C${m} ${Y(L[i-1]).toFixed(1)} ${m} ${y} ${x} ${y}`}).join('');
+  $('hh').innerHTML=`<div class="blu onda"><svg viewBox="0 0 400 170" preserveAspectRatio="none" aria-hidden="true"><path d="${P}V170H0z" fill="#fff" opacity=".14"/><path d="${P}" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><div class="row"><span class="hs">Sul conto</span><button class="wc" data-cfg="1">Correggi saldo</button></div><div class="hb">${E(b)}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><span class="chip">↓ ${E0(sum(l,'e'))} entrate</span><span class="chip">↑ ${E0(sum(l,'u'))} uscite</span></div></div>
+  <div class="hc gl"><div class="row"><div><div class="hs">${f<0?'Ti mancano fino al ':'Puoi spendere fino al '}${q}</div><div class="imp hf ${f<0?'red':''}">${E(Math.abs(f))}</div></div>${f>=0&&n>1?`<div style="text-align:right;flex:none"><div class="hn verde">${E(Math.floor(f/n))}</div><div class="hs">al giorno</div></div>`:''}</div><p class="hs" style="margin-top:6px">${n===0?'Stipendio previsto oggi':n===1?'Stipendio domani':'Stipendio tra '+n+' giorni'}${D?', '+E(D)+' in arrivo già tolti':''}</p></div>`}
  const mon=new Date(),w0=mon.getDay();mon.setDate(mon.getDate()-(w0+6)%7);const wd=[...Array(7)].map((_,i)=>{const x=new Date(mon);x.setDate(mon.getDate()+i);return iso(x)}),A=all(),v=wd.map(d=>A.reduce((s,x)=>s+(x.t==='u'&&x.d===d?x.a:0),0)),M=Math.max(1,...v);
  $('hw').innerHTML=`<div class="hs">Questa settimana</div><div class="hn">${E(v.reduce((a,b)=>a+b,0))}</div><div class="wk" aria-hidden="true">${v.map((x,i)=>`<div class="${wd[i]===t?'ora':''}"><i class="${x?'':'z'}" style="height:${x?Math.max(5,x/M*60):4}px"></i>${'LMMGVSD'[i]}</div>`).join('')}</div>`;
  const gs=Object.values(S.goals).filter(g=>saved(g)<g.a).sort((a,b)=>(a.by||'9')<(b.by||'9')?-1:1),g=gs[0]||Object.values(S.goals)[0];
  $('ho').innerHTML=g?`<div class="hs">Obiettivo: ${esc(g.n)}</div><div class="hn">${E(saved(g))}</div><div class="htk"><i style="width:${Math.max(0,Math.min(100,saved(g)/g.a*100))}%"></i></div><div class="hs">${Math.floor(saved(g)/g.a*100)}% di ${E(g.a)}</div>${gs.length>1?`<div class="hs" style="margin-top:6px">e altri ${gs.length-1}</div>`:''}`:'<div class="hs">Obiettivo</div><div class="hn">Crea il primo</div><p class="hs" style="margin-top:6px">Un viaggio, un fondo di emergenza, un acquisto</p>';
  $('hdt').textContent=due.length?`${E(D)} prima del ${dName(pd.next)}`:'';
- $('hd').innerHTML=due.slice(0,5).map(x=>`<div class="item">${ico(x.c)}<span class="g"><b>${esc(x.n)}</b><span class="sm soft">${x.d<t?'era previsto il '+dName(x.d):rel(x.d)}</span></span><strong>${E(x.a)}</strong></div>`).join('')+(due.length>5?`<p class="sm soft" style="padding-top:10px">e altri ${due.length-5}</p>`:'')||'<p class="soft" style="margin-top:8px">Niente in arrivo prima dello stipendio.</p>';
- $('hl').innerHTML=A.filter(x=>x.d<=t).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:(b.ts||0)-(a.ts||0)).slice(0,5).map(x=>`<button class="item" data-tx="${esc(x.id)}">${ico(x.c)}<span class="g"><b>${esc(x.n||cn(x.c))}</b><span class="sm soft">${rel(x.d)}</span></span><strong>${x.t==='e'?'+':x.t==='u'?'−':''}${E(x.a)}</strong></button>`).join('')||'<p class="soft" style="margin-top:8px">Ancora nessun movimento.</p>'},
+ $('hd').innerHTML=due.slice(0,5).map(x=>`<div class="item">${ico(x.c)}<span class="g"><b>${esc(x.n)}</b><span class="sm soft">${x.d<t?'era previsto il '+dName(x.d):rel(x.d)}</span></span><strong>${E(x.a)}</strong></div>`).join('')+(due.length>5?`<p class="sm soft" style="padding-top:10px">e altri ${due.length-5}</p>`:'')||'<p class="soft" style="margin-top:8px">Niente in arrivo prima dello stipendio.</p>';},
 mese(){const l=txs(S.m),by={};for(const t of l)if(t.t==='u')by[t.c]=(by[t.c]||0)+t.a;const cs=cats(),r=Object.entries(by).sort((a,b)=>b[1]-a[1]),mx=r[0]?.[1];
  $('empty').hidden=!S.ready||all().length>0;$('fab').hidden=!$('empty').hidden;
  $('where').innerHTML=r.map(([c,a])=>{const b=cs.find(x=>x.id===c)?.b;return`<div style="margin-top:14px"><div class="row"><span>${esc(cn(c))}</span><strong>${E(a)}</strong></div><div class="bar"><i class="${b&&a>b?'over':''}" style="width:${a/mx*100}%"></i></div>${b&&a>b?`<p class="sm red">${E(a-b)} oltre il budget</p>`:''}</div>`}).join('')||'<p class="soft" style="margin-top:8px">Nessuna spesa registrata in questo mese.</p>';
