@@ -23,6 +23,9 @@ button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 select{appearance:none;-webkit-appearance:none;padding-right:34px!important;background-image:linear-gradient(45deg,transparent 50%,var(--soft) 50%),linear-gradient(-45deg,transparent 50%,var(--soft) 50%)!important;background-size:7px 7px!important;background-position:right 19px center,right 13px center!important;background-repeat:no-repeat!important}
 input,select{width:100%;min-height:46px;border:1px solid var(--soft);border-radius:8px;background:var(--panel);padding:0 12px;font-size:16px}
+/* iPhone: senza questo il campo data ignora la larghezza e sconfina */
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;height:46px;margin:0;text-align:left;line-height:normal}
+input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.4em}
 input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--btn);flex:none}
 .panel{background:var(--panel);border-radius:12px;padding:18px}
 .soft{color:var(--soft)}.sm{font:400 var(--sec) var(--ff)}.red{color:var(--red)}
@@ -131,7 +134,7 @@ dialog::backdrop{background:#0006}
 form{display:grid;gap:14px;margin-top:14px}label{display:grid;gap:5px;font-weight:500}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg label{display:block;position:relative}.seg input{position:absolute;opacity:0;inset:0}
 .seg span{display:grid;place-items:center;min-height:44px;border-radius:8px;background:var(--panel)}.seg :checked+span{background:var(--btn);color:#fff}.seg :focus-visible+span{outline:3px solid var(--acc)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}.two label{grid-template-columns:minmax(0,1fr)}
 .ir{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--rule);align-items:center}.ir select{grid-column:2/4;min-height:44px}
 .ir b{overflow-wrap:anywhere;font-weight:500}
 </style>
