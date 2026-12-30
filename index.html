@@ -203,7 +203,7 @@ const note=t=>{$('msg').hidden=!t;$('msgt').textContent=t||''};
 
 /* disegno */
 let geo=null;const chart=()=>{const v=$('ch'),W=v.clientWidth,H=v.clientHeight;if(!W)return;const m=S.m,n=days(m),cum=k=>{const a=Array(days(k)).fill(0);for(const t of txs(k))if(t.t==='u')a[+t.d.slice(8)-1]+=t.a;let s=0;return a.map(x=>s+=x)};
- const cm=today().slice(0,7);let c=cum(m),p=cum(mAdd(m,-1));if(m===cm)c=c.slice(0,Math.max(+today().slice(8),...txs(m).map(t=>+t.d.slice(8))));
+ const cm=today().slice(0,7);const vuoto=!txs(m).length;let c=cum(m),p=vuoto?[0]:cum(mAdd(m,-1));if(m===cm)c=c.slice(0,Math.max(+today().slice(8),...txs(m).map(t=>+t.d.slice(8))));
  const B=cats().reduce((s,x)=>s+(x.k==='u'&&!x.x?x.b||0:0),0),mx=Math.max(c.at(-1)||0,p.at(-1),B,10000)*1.12,X=i=>8+(W-16)*i/(n-1),Y=a=>H-24-(H-46)*a/mx;
  geo={X,Y,c,n,W,H};const path=a=>a.slice(0,n).map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(x).toFixed(1)).join('');
  const T=(x,y,t,f,a)=>`<text x="${x}" y="${y}" fill="${f}" text-anchor="${a}" font-size="13" font-weight="500" stroke="#fff" stroke-width="4" paint-order="stroke">${esc(t)}</text>`;let h='';const du=Array(n).fill(0),en=new Set();for(const t of txs(m)){const i=+t.d.slice(8)-1;if(t.t==='u')du[i]+=t.a;else if(t.t==='e')en.add(i)}const bw=Math.max(3,(W-16)/n*.6);
@@ -214,8 +214,8 @@ let geo=null;const chart=()=>{const v=$('ch'),W=v.clientWidth,H=v.clientHeight;i
  if(p.at(-1))h+=`<path d="${path(p)}" fill="none" stroke="#9aa1ab" stroke-width="2"/>`;
  if(c.at(-1)){const x=X(c.length-1),y=Y(c.at(-1));let ly=y-10;if(py!==null&&x>W*.55&&Math.abs(ly-py)<17)py=ly<py?Math.min(ly+34,H-30):ly-17;
   h+=`<path d="${path(c)}L${x} ${H-24}L8 ${H-24}Z" fill="#0a72c4" opacity=".1"/><path d="${path(c)}" fill="none" stroke="#0a72c4" stroke-width="3" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="5" fill="#0a72c4"/>`+T(Math.min(Math.max(x,60),W-8),ly,'Speso '+E0(c.at(-1)),'#0a5c9e',x>W/2?'end':'middle')}
- if(py!==null)h+=T(W-8,py,fmt(mAdd(m,-1),{month:'long'}),'#5b616b','end');
- if(!c.at(-1)&&!p.at(-1))h+=T(W/2,H/2,'Qui vedrai le spese giorno per giorno','#5b616b','middle');
+ if(py!==null)h+=T(W-8,py,'Confronto: '+fmt(mAdd(m,-1),{month:'long'}),'#5b616b','end');
+ if(!c.at(-1)&&!p.at(-1))h+=T(W/2,H/2,vuoto&&all().length?'Nessun movimento in questo mese':'Qui vedrai le spese giorno per giorno','#5b616b','middle');
  h+=[...en].map(i=>`<circle cx="${X(i).toFixed(1)}" cy="${H-24}" r="4" fill="#14161a" stroke="#fff" stroke-width="1.5"/>`).join('');
  v.innerHTML=h+'<g id="cur"></g>';$('chh').hidden=!txs(m).length;showDay()};
 /* giorno scelto sul grafico */
