@@ -64,7 +64,7 @@ nav a{color:var(--ink);min-height:54px}nav.open{transform:none;visibility:visibl
 @media(min-width:700px) and (min-height:500px){body{padding-left:calc(184px + env(safe-area-inset-left,0px))}
 nav{width:calc(184px + env(safe-area-inset-left,0px))}#shade{display:none}#fab{right:24px}#toast{left:calc(200px + env(safe-area-inset-left,0px))}}
 </style>
-<div id="bar"><button id="burger" aria-label="Apri il menu" aria-expanded="false" aria-controls="nav"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><span>Le mie finanze</span></div>
+<div id="bar"><button id="burger" aria-label="Apri il menu" aria-expanded="false" aria-controls="nav"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><span class="g">Le mie finanze</span><button id="plus" data-do="tx" aria-label="Aggiungi un movimento"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button></div>
 <div id="msg" role="status" hidden><div class="w" id="msgt"></div></div>
 <header id="top"><div class="w">
  <div class="row"><button id="prev" aria-label="Mese precedente">‹</button><h1 id="mlabel">Le mie finanze</h1><button id="next" aria-label="Mese successivo">›</button></div>
@@ -168,6 +168,8 @@ input,select{background-color:#ffffffa8}
 #fab{background:linear-gradient(180deg,#1a7fd0e6,#0a6ab8e0);box-shadow:0 10px 28px #0a72c44d,inset 0 1px 0 #ffffff8c,inset 0 0 0 1px #ffffff47}
 nav{background:#ffffff8c;border-right:1px solid #ffffffc0;box-shadow:0 0 40px #0b2f5526}
 dialog{background:#ffffffd1;box-shadow:var(--gl),0 20px 60px #0b2f5540}dialog::backdrop,#shade{background:#0b2f5538}
+#bar #plus{width:44px;min-height:44px;height:44px;border-radius:50%;margin-right:8px;color:#fff;background:linear-gradient(180deg,#1a7fd0,#0a6ab8);box-shadow:0 4px 14px #0a72c44d,inset 0 1px 0 #ffffff80}
+@media(max-width:699px),(max-height:499px){#fab{display:none}body{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}#toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))}}
 dialog button:not(.p):not(.q),.seg :not(:checked)+span{background:#0b2f5514}
 .hc{border-radius:22px;padding:18px;position:relative;text-align:left;font:400 var(--corpo) var(--ff);white-space:normal;display:block;width:100%;min-height:0}
 .gl{background:#ffffffa8;box-shadow:var(--gl)}.hg>.hc{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}.hg .wk{margin-top:auto;padding-top:10px;height:94px}.hg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
