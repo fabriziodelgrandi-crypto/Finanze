@@ -40,7 +40,7 @@ input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--b
 #hero{display:grid;gap:18px;margin-top:14px}
 #hero dl{display:flex;gap:28px;margin:12px 0 0}#hero dt{color:#b9b1a6;font-size:14px}#hero dd{margin:0;font-size:20px;font-weight:700}
 #hint{color:#d8d1c7;margin-top:10px}
-#ch{width:100%;height:210px;display:block}
+#ch{width:100%;height:210px;display:block;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#chh{color:#b9b1a6;font-size:14px;margin-top:8px}
 @media(min-width:900px){#hero.big{grid-template-columns:2fr 3fr;align-items:center}#ch{height:260px}}
 nav{position:fixed;z-index:8;top:0;bottom:0;left:0;background:var(--panel);border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:6px;overflow-y:auto;overscroll-behavior:contain;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))}
 nav a{flex:none;min-height:50px;display:grid;align-items:center;padding:6px 16px;color:var(--soft);text-decoration:none;font-size:16px;line-height:1.25;font-weight:500;border-radius:8px}
@@ -65,12 +65,13 @@ nav{width:calc(184px + env(safe-area-inset-left,0px))}#shade{display:none}#fab{r
  <div class="row"><button id="prev" aria-label="Mese precedente">‹</button><h1 id="mlabel">Le mie finanze</h1><button id="next" aria-label="Mese successivo">›</button></div>
  <div id="hero" class="big"><div><p style="color:#b9b1a6">Saldo del mese</p><div id="bal">–</div>
   <dl><div><dt>Entrate</dt><dd id="in">–</dd></div><div><dt>Uscite</dt><dd id="out">–</dd></div></dl><p id="hint">Carico i tuoi dati…</p></div>
-  <svg id="ch" role="img" aria-label="Spese accumulate nel mese"></svg></div>
+  <div><svg id="ch" tabindex="0" role="group" aria-label="Spese del mese giorno per giorno. Usa le frecce sinistra e destra per cambiare giorno."></svg><p id="chh" hidden>Scorri il dito sul grafico per vedere ogni giorno. Le colonne sono le spese del giorno, i punti bianchi le entrate.</p></div></div>
 </div></header>
 
 <style>
 main{padding-block:20px}section{display:grid;gap:16px}
 .cols{display:grid;gap:16px;align-items:start}@media(min-width:900px){.cols{grid-template-columns:1fr 1fr}}
+.ar{background:var(--bg);width:44px;padding:0;font-size:22px;flex:none}
 .steps{display:grid;gap:10px;margin-top:14px}.steps button{text-align:left;padding:12px 16px}
 .m6{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;height:150px;margin-top:14px}
 .m6 div{display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:13px}
@@ -79,6 +80,8 @@ main{padding-block:20px}section{display:grid;gap:16px}
 </style>
 <main class="w">
 <section id="v-mese">
+ <div class="panel" id="day" hidden><div class="row"><button id="dp" class="ar" aria-label="Giorno precedente con movimenti">‹</button><h2 id="dn" aria-live="polite" style="text-align:center;font-size:19px"></h2><button id="dx" class="ar" aria-label="Giorno successivo con movimenti">›</button></div>
+  <p id="ds" class="soft" style="text-align:center;margin:8px 0"></p><div id="dl" class="list"></div><div style="text-align:center"><button class="q" id="dc">Chiudi</button></div></div>
  <div class="panel" id="empty" hidden><h2>Iniziamo dal primo movimento</h2><p class="soft">Il riepilogo e il grafico si riempiono da soli man mano che aggiungi dati.</p>
   <div class="steps"><button class="p" data-do="tx">Aggiungi una spesa o un'entrata</button><button class="p" data-do="imp">Importa l'estratto conto (PDF, CSV o Excel)</button><button class="p" data-go="budget">Imposta i budget del mese</button></div></div>
  <div class="cols"><div class="panel"><h2>Dove vanno i soldi</h2><div id="where"></div></div>
@@ -169,7 +172,7 @@ const BASE=[['spesa','Spesa alimentare','u'],['casa','Casa e affitto','u'],['bol
 const RULES=[['giro',/giroconto|trasferimento tra conti|ricarica carta/],['gpl',/\bgpl\b|beyfin/],['benzina',/benzin|carburant|distrib\.? ?carb|\bq8\b|\bip\b|tamoil|\besso\b/],['trasporti',/trenitalia|italo|\batm\b.*(milano|bigliett)|\batac\b|autostrad|telepass|uber(?! ?eats)|taxi|parchegg|easypark|enjoy|sharenow/],['spesa',/esselunga|coop\b|conad|carrefour|lidl|eurospin|\bmd\b|\baldi\b|\bpam\b|despar|supermerc|\biper|penny|\bcrai\b|bennet|tigros|famila/],['bollette',/enel|\beni\b|plenitude|\b(?:a2a|hera|iren|acea)\b|edison|sorgenia|\btim\b|vodafone|windtre|wind tre|iliad|fastweb|ho\.? ?mobile|bolletta|\btari\b/],['casa',/affitto|canone locazione|condomin|mutuo|ikea|leroy|locazione/],['rata_auto',/\brata (?:della |dell'|dell’)?(?:macchina|auto)\b/],['prestito',/\bagos\b|finanziament|prestit|findomestic|\bcompass\b|cofidis|\brata\b/],['regalo',/\bregal[oi]\b/],['abbonamenti',/netflix|spotify|disney|prime video|amazon prime|dazn|now ?tv|apple\.com|icloud|google one|youtube|audible|palestra|claude|openai/],['ristoranti',/ristorant|pizzeri|\bbar\b|caff|\bcafe\b|piad|birreri|breasy|old wild west|trattori|osteria|deliveroo|glovo|just ?eat|uber ?eats|mc ?donald|burger|gelater|sushi/],['salute',/farmacia|grandvision|medic|dentist|ospedal|ottic|parafarm|ticket sanit/],['svago',/cinema|teatro|booking|airbnb|ryanair|easyjet|hotel|ticketone|ucicinem|\bsteam\b|playstation|nintendo/],['acquisti',/amazon|zalando|zara|h&m|decathlon|mediaworld|unieuro|ebay|vinted|shein|temu|\bovs\b|amzn/]];
 const RIN=[['giro',RULES[0][1]],['stipendio',/stipend|emolument|salary|pensione/],['rimborsi',/rimbors|storno|refund/],['regalo_e',/\bregal[oi]\b/]];
 const FREQ={1:'Ogni mese',2:'Ogni 2 mesi',3:'Ogni 3 mesi',6:'Ogni 6 mesi',12:'Ogni anno',0:'Una volta sola'};
-const S={mon:{},cats:{},goals:{},subs:{},loans:{},m:today().slice(0,7),v:'mese',root:null,ready:false};
+const S={d:0,dm:'',mon:{},cats:{},goals:{},subs:{},loans:{},m:today().slice(0,7),v:'mese',root:null,ready:false};
 let dl=null;
 
 /* dati derivati */
@@ -200,20 +203,31 @@ let tmr;const toast=(t,undo)=>{$('tt').textContent=t;$('toast').hidden=false;$('
 const note=t=>{$('msg').hidden=!t;$('msgt').textContent=t||''};
 
 /* disegno */
-const chart=()=>{const v=$('ch'),W=v.clientWidth,H=v.clientHeight;if(!W)return;const m=S.m,n=days(m),cum=k=>{const a=Array(days(k)).fill(0);for(const t of txs(k))if(t.t==='u')a[+t.d.slice(8)-1]+=t.a;let s=0;return a.map(x=>s+=x)};
+let geo=null;const chart=()=>{const v=$('ch'),W=v.clientWidth,H=v.clientHeight;if(!W)return;const m=S.m,n=days(m),cum=k=>{const a=Array(days(k)).fill(0);for(const t of txs(k))if(t.t==='u')a[+t.d.slice(8)-1]+=t.a;let s=0;return a.map(x=>s+=x)};
  const cm=today().slice(0,7);let c=cum(m),p=cum(mAdd(m,-1));if(m===cm)c=c.slice(0,Math.max(+today().slice(8),...txs(m).map(t=>+t.d.slice(8))));
  const B=cats().reduce((s,x)=>s+(x.k==='u'&&!x.x?x.b||0:0),0),mx=Math.max(c.at(-1)||0,p.at(-1),B,10000)*1.12,X=i=>8+(W-16)*i/(n-1),Y=a=>H-24-(H-46)*a/mx;
- const path=a=>a.slice(0,n).map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(x).toFixed(1)).join('');
- const T=(x,y,t,f,a)=>`<text x="${x}" y="${y}" fill="${f}" text-anchor="${a}" font-size="13" font-weight="500" stroke="#12100e" stroke-width="4" paint-order="stroke">${esc(t)}</text>`;let h='';
+ geo={X,Y,c,n,W,H};const path=a=>a.slice(0,n).map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(x).toFixed(1)).join('');
+ const T=(x,y,t,f,a)=>`<text x="${x}" y="${y}" fill="${f}" text-anchor="${a}" font-size="13" font-weight="500" stroke="#12100e" stroke-width="4" paint-order="stroke">${esc(t)}</text>`;let h='';const du=Array(n).fill(0),en=new Set();for(const t of txs(m)){const i=+t.d.slice(8)-1;if(t.t==='u')du[i]+=t.a;else if(t.t==='e')en.add(i)}const bw=Math.max(3,(W-16)/n*.6);
+ h+=du.map((a,i)=>a?`<rect x="${(X(i)-bw/2).toFixed(1)}" y="${Y(a).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H-24-Y(a)).toFixed(1)}" rx="1.5" fill="#4db5ff" opacity=".55"/>`:'').join('');
  h+=`<path d="M8 ${H-24}H${W-8}" stroke="#57504a"/>`+T(8,H-6,'1','#b9b1a6','start')+T(X(14),H-6,'15','#b9b1a6','middle')+T(W-8,H-6,n,'#b9b1a6','end');
  if(B)h+=`<path d="M8 ${Y(B)}H${W-8}" stroke="#fff" stroke-dasharray="4 5"/>`+T(8,Y(B)-7,'Budget '+E0(B),'#fff','start');
  let py=p.at(-1)?Y(p[Math.min(n,p.length)-1])-8:null;
  if(p.at(-1))h+=`<path d="${path(p)}" fill="none" stroke="#8f877c" stroke-width="2"/>`;
  if(c.at(-1)){const x=X(c.length-1),y=Y(c.at(-1));let ly=y-10;if(py!==null&&x>W*.55&&Math.abs(ly-py)<17)py=ly<py?Math.min(ly+34,H-30):ly-17;
-  h+=`<path d="${path(c)}L${x} ${H-24}L8 ${H-24}Z" fill="#4db5ff" opacity=".18"/><path d="${path(c)}" fill="none" stroke="#4db5ff" stroke-width="3" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="5" fill="#4db5ff"/>`+T(Math.min(Math.max(x,60),W-8),ly,'Speso '+E0(c.at(-1)),'#8fd0ff',x>W/2?'end':'middle')}
+  h+=`<path d="${path(c)}L${x} ${H-24}L8 ${H-24}Z" fill="#4db5ff" opacity=".1"/><path d="${path(c)}" fill="none" stroke="#4db5ff" stroke-width="3" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="5" fill="#4db5ff"/>`+T(Math.min(Math.max(x,60),W-8),ly,'Speso '+E0(c.at(-1)),'#8fd0ff',x>W/2?'end':'middle')}
  if(py!==null)h+=T(W-8,py,fmt(mAdd(m,-1),{month:'long'}),'#b9b1a6','end');
  if(!c.at(-1)&&!p.at(-1))h+=T(W/2,H/2,'Qui vedrai le spese giorno per giorno','#b9b1a6','middle');
- v.innerHTML=h};
+ h+=[...en].map(i=>`<circle cx="${X(i).toFixed(1)}" cy="${H-24}" r="4" fill="#fff" stroke="#12100e" stroke-width="1.5"/>`).join('');
+ v.innerHTML=h+'<g id="cur"></g>';$('chh').hidden=!txs(m).length;showDay()};
+/* giorno scelto sul grafico */
+const showDay=()=>{if(S.dm!==S.m)S.d=0;const d=S.d,g=$('cur');$('day').hidden=!d;if(!g||!geo)return;if(!d){g.innerHTML='';return}
+ const{X,Y,c,n,W,H}=geo,x=X(d-1),k=S.m+'-'+p2(d),l=txs(S.m).filter(t=>t.d===k).sort((a,b)=>b.a-a.a),u=sum(l,'u'),e=sum(l,'e'),tx=Math.min(Math.max(x,14),W-14);
+ g.innerHTML=`<path d="M${x} 6V${H-24}" stroke="#fff" stroke-width="1.5"/>${d<=c.length?`<circle cx="${x}" cy="${Y(c[d-1])}" r="6" fill="#fff" stroke="#4db5ff" stroke-width="3"/>`:''}<rect x="${tx-14}" y="${H-21}" width="28" height="20" rx="5" fill="#fff"/><text x="${tx}" y="${H-6}" fill="#12100e" text-anchor="middle" font-size="13" font-weight="700">${d}</text>`;
+ const w=fmt(k,{weekday:'long',day:'numeric',month:'long'});$('dn').textContent=w[0].toUpperCase()+w.slice(1);
+ $('ds').textContent=[u&&'Uscite '+E(u),e&&'Entrate '+E(e)].filter(Boolean).join(', ')||(l.length?'Solo giroconti':'Nessun movimento in questo giorno');
+ $('dl').innerHTML=l.map(t=>line(t)).join('');const has=dayset();$('dp').disabled=!has.some(q=>q<d);$('dx').disabled=!has.some(q=>q>d)};
+const dayset=()=>[...new Set(txs(S.m).map(t=>+t.d.slice(8)))].sort((a,b)=>a-b);
+const pick=d=>{if(d===S.d&&S.dm===S.m)return;S.d=d;S.dm=S.m;showDay()};
 const line=(t,extra)=>`<button class="item" data-tx="${esc(t.id)}" data-m="${esc(t.d.slice(0,7))}"><span class="g"><b>${esc(t.n||cn(t.c))}</b><span class="sm soft">${esc(cn(t.c))}${extra||''}</span></span><strong>${t.t==='e'?'+':t.t==='u'?'−':''}${E(t.a)}</strong></button>`;
 const subLine=s=>{const g=gap(today(),s.next);return g<0?`<span class="red">scaduta il ${dName(s.next)}</span>`:g===0?'<span class="red">oggi</span>':g===1?'domani':dName(s.next)};
 const subsL=()=>Object.entries(S.subs).map(([id,s])=>({id,...s})).filter(s=>!s.done).sort((a,b)=>a.next<b.next?-1:1);
@@ -385,6 +399,12 @@ $('rf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)ret
 /* comandi */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.do==='imp')imp();else if(d.do)open(d.do);else if(d.go)location.hash=d.go;else if(d.tx)open('tx',d.tx);else if(d.cat)open('cat',d.cat);else if(d.goal)open('goal',d.goal);else if(d.sub)open('sub',d.sub);else if(d.loan)open('loan',d.loan);else if(d.add)open('move','+'+d.add);else if(d.take)open('move','-'+d.take);else if(d.pay)pay(d.pay)});
 $('prev').onclick=()=>{S.m=mAdd(S.m,-1);draw()};$('next').onclick=()=>{S.m=mAdd(S.m,1);draw()};
+{const v=$('ch'),at=e=>{if(!geo)return;const b=v.getBoundingClientRect(),i=Math.round((e.clientX-b.left-8)/(geo.W-16)*(geo.n-1));pick(Math.min(geo.n,Math.max(1,i+1)))};let st=null,mv=false;
+v.addEventListener('pointerdown',e=>{if(e.button)return;st={x:e.clientX,y:e.clientY};mv=false;try{v.setPointerCapture(e.pointerId)}catch{}});
+v.addEventListener('pointermove',e=>{if(!st)return;if(!mv){const x=Math.abs(e.clientX-st.x);if(x<6||x<Math.abs(e.clientY-st.y))return;mv=true}at(e)});
+v.addEventListener('pointerup',e=>{if(st&&(mv||Math.hypot(e.clientX-st.x,e.clientY-st.y)<10))at(e);st=null});v.addEventListener('pointercancel',()=>st=null);
+v.addEventListener('keydown',e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k&&geo){e.preventDefault();const d=S.dm===S.m&&S.d||(k>0?0:geo.n+1);pick(Math.min(geo.n,Math.max(1,d+k)))}});
+$('dp').onclick=()=>pick(dayset().filter(d=>d<S.d).at(-1)||S.d);$('dx').onclick=()=>pick(dayset().find(d=>d>S.d)||S.d);$('dc').onclick=()=>pick(0)}
 $('s-q').oninput=$('s-c').onchange=()=>R.movimenti();
 const route=()=>{const v=location.hash.slice(1);S.v=v in R?v:'mese';draw();scrollTo(0,0)};addEventListener('hashchange',route);
 
