@@ -2,15 +2,14 @@
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icona-180.png"><link rel="icon" href="icona-512.png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Finanze"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#12100e">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Finanze"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ffffff">
 <title>Le mie finanze</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#14120f,#f1ede7);--soft:light-dark(#5b554d,#aba398);--panel:light-dark(#fff,#24211e);--rule:light-dark(#d3cec6,#3b3631);--red:light-dark(#c4202f,#ff6b78);--acc:light-dark(#0a72c4,#4db5ff);--btn:#0a72c4;--track:light-dark(#e7e4df,#3b3631)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fff;--ink:#14161a;--soft:#5b616b;--panel:#f2f4f7;--rule:#dde1e7;--red:#c4202f;--acc:#0a72c4;--btn:#0a72c4;--track:#dde1e7}
 *{box-sizing:border-box;min-width:0;touch-action:manipulation}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:110px;font-variant-numeric:tabular-nums}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:110px;font-variant-numeric:tabular-nums}
 h1,h2,h3,p{margin:0}h2{font-size:23px;line-height:1.15}h3{font-size:17px}
 .w{max-width:1100px;margin:auto;padding-inline:max(16px,4vw)}
 button,input,select{font:inherit;color:inherit}
@@ -25,7 +24,7 @@ input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--b
 .panel{background:var(--panel);border-radius:12px;padding:18px}
 .soft{color:var(--soft)}.sm{font-size:14px}.red{color:var(--red)}
 .row{display:flex;gap:12px;align-items:center;justify-content:space-between}
-.row strong{flex:none;white-space:nowrap}.g{flex:1}.bar{height:10px;border-radius:5px;background:var(--track);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--ink);border-radius:5px}.bar .over{background:var(--red)}
+.row strong{flex:none;white-space:nowrap}.g{flex:1}.bar{height:10px;border-radius:5px;background:var(--track);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--acc);border-radius:5px}.bar .over{background:var(--red)}
 .item{display:flex;width:100%;gap:12px;align-items:center;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--rule);padding:10px 0;font-weight:400}
 .item b{display:block;overflow-wrap:anywhere}.item.item{white-space:normal}.item strong{white-space:nowrap}.list>:last-child{border-bottom:0}
 [hidden]{display:none!important}
@@ -33,23 +32,23 @@ input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--b
 </style></head><body>
 
 <style>
-#top{background:#12100e;color:#fff;padding-block:14px 20px}
-#top button{background:#2c2824;color:#fff;padding:0;width:44px;font-size:22px}
+#top{background:var(--bg);color:var(--ink);padding-block:14px 20px}
+#top button{background:var(--panel);color:var(--ink);padding:0;width:44px;font-size:22px}
 #top h1{font-size:19px;text-align:center;flex:1}
 #bal{font-size:clamp(40px,11vw,56px);font-weight:700;line-height:1.05;letter-spacing:-.02em}
 #hero{display:grid;gap:18px;margin-top:14px}
-#hero dl{display:flex;gap:28px;margin:12px 0 0}#hero dt{color:#b9b1a6;font-size:14px}#hero dd{margin:0;font-size:20px;font-weight:700}
-#hint{color:#d8d1c7;margin-top:10px}
-#ch{width:100%;height:210px;display:block;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#chh{color:#b9b1a6;font-size:14px;margin-top:8px}
+#hero dl{display:flex;gap:28px;margin:12px 0 0}#hero dt{color:var(--soft);font-size:14px}#hero dd{margin:0;font-size:20px;font-weight:700}
+#hint{color:var(--soft);margin-top:10px}
+#ch{width:100%;height:210px;display:block;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#ch:focus:not(:focus-visible){outline:none}#chh{color:var(--soft);font-size:14px;margin-top:8px}
 @media(min-width:900px){#hero.big{grid-template-columns:2fr 3fr;align-items:center}#ch{height:260px}}
 nav{position:fixed;z-index:8;top:0;bottom:0;left:0;background:var(--panel);border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:6px;overflow-y:auto;overscroll-behavior:contain;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))}
 nav a{flex:none;min-height:50px;display:grid;align-items:center;padding:6px 16px;color:var(--soft);text-decoration:none;font-size:16px;line-height:1.25;font-weight:500;border-radius:8px}
-nav a[aria-current]{background:var(--ink);color:var(--bg)}
-#bar{display:none}#shade{position:fixed;z-index:7;inset:0;background:#000a}
+nav a[aria-current]{background:var(--btn);color:#fff}
+#bar{display:none}#shade{position:fixed;z-index:7;inset:0;background:#0006}
 /* iPhone, anche in orizzontale: menu ad hamburger */
 @media(max-width:699px),(max-height:499px){
-#bar{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:6;background:#12100e;color:#fff;font-weight:700;font-size:17px;padding:calc(4px + env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-left,0px)) 4px}
-#bar button{background:none;color:#fff;width:48px;min-height:48px;padding:0;display:grid;place-items:center}
+#bar{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:6;background:var(--bg);color:var(--ink);font-weight:700;font-size:17px;padding:calc(4px + env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-left,0px)) 4px}
+#bar button{background:none;color:var(--ink);width:48px;min-height:48px;padding:0;display:grid;place-items:center}
 nav{width:min(300px,82vw);font-size:17px;transform:translateX(-102%);visibility:hidden;transition:transform .2s,visibility .2s}
 nav a{color:var(--ink);font-size:17px;min-height:54px}nav.open{transform:none;visibility:visible;box-shadow:0 0 40px #0009}}
 #fab{position:fixed;z-index:5;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));min-height:52px;border-radius:26px;padding:0 22px;box-shadow:0 4px 14px #0005}
@@ -63,9 +62,9 @@ nav{width:calc(184px + env(safe-area-inset-left,0px))}#shade{display:none}#fab{r
 <div id="msg" role="status" hidden><div class="w" id="msgt"></div></div>
 <header id="top"><div class="w">
  <div class="row"><button id="prev" aria-label="Mese precedente">‹</button><h1 id="mlabel">Le mie finanze</h1><button id="next" aria-label="Mese successivo">›</button></div>
- <div id="hero" class="big"><div><p style="color:#b9b1a6">Saldo del mese</p><div id="bal">–</div>
+ <div id="hero" class="big"><div><p class="soft">Saldo del mese</p><div id="bal">–</div>
   <dl><div><dt>Entrate</dt><dd id="in">–</dd></div><div><dt>Uscite</dt><dd id="out">–</dd></div></dl><p id="hint">Carico i tuoi dati…</p></div>
-  <div><svg id="ch" tabindex="0" role="group" aria-label="Spese del mese giorno per giorno. Usa le frecce sinistra e destra per cambiare giorno."></svg><p id="chh" hidden>Scorri il dito sul grafico per vedere ogni giorno. Le colonne sono le spese del giorno, i punti bianchi le entrate.</p></div></div>
+  <div><svg id="ch" tabindex="0" role="group" aria-label="Spese del mese giorno per giorno. Usa le frecce sinistra e destra per cambiare giorno."></svg><p id="chh" hidden>Scorri il dito sul grafico per vedere ogni giorno. Le colonne sono le spese del giorno, i punti neri le entrate.</p></div></div>
 </div></header>
 
 <style>
@@ -125,10 +124,10 @@ main{padding-block:20px}section{display:grid;gap:16px}
 
 <style>
 dialog{border:0;border-radius:14px;padding:20px;width:min(540px,calc(100% - 20px));max-height:90dvh;background:var(--bg);color:var(--ink);overflow:auto}
-dialog::backdrop{background:#000a}
+dialog::backdrop{background:#0006}
 form{display:grid;gap:14px;margin-top:14px}label{display:grid;gap:5px;font-weight:500}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg label{display:block;position:relative}.seg input{position:absolute;opacity:0;inset:0}
-.seg span{display:grid;place-items:center;min-height:44px;border-radius:8px;background:var(--panel);font-size:15px}.seg :checked+span{background:var(--ink);color:var(--bg)}.seg :focus-visible+span{outline:3px solid var(--acc)}
+.seg span{display:grid;place-items:center;min-height:44px;border-radius:8px;background:var(--panel);font-size:15px}.seg :checked+span{background:var(--btn);color:#fff}.seg :focus-visible+span{outline:3px solid var(--acc)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ir{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--rule);align-items:center}.ir select{grid-column:2/4;min-height:44px}
 .ir b{overflow-wrap:anywhere;font-weight:500}
@@ -207,22 +206,22 @@ let geo=null;const chart=()=>{const v=$('ch'),W=v.clientWidth,H=v.clientHeight;i
  const cm=today().slice(0,7);let c=cum(m),p=cum(mAdd(m,-1));if(m===cm)c=c.slice(0,Math.max(+today().slice(8),...txs(m).map(t=>+t.d.slice(8))));
  const B=cats().reduce((s,x)=>s+(x.k==='u'&&!x.x?x.b||0:0),0),mx=Math.max(c.at(-1)||0,p.at(-1),B,10000)*1.12,X=i=>8+(W-16)*i/(n-1),Y=a=>H-24-(H-46)*a/mx;
  geo={X,Y,c,n,W,H};const path=a=>a.slice(0,n).map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(x).toFixed(1)).join('');
- const T=(x,y,t,f,a)=>`<text x="${x}" y="${y}" fill="${f}" text-anchor="${a}" font-size="13" font-weight="500" stroke="#12100e" stroke-width="4" paint-order="stroke">${esc(t)}</text>`;let h='';const du=Array(n).fill(0),en=new Set();for(const t of txs(m)){const i=+t.d.slice(8)-1;if(t.t==='u')du[i]+=t.a;else if(t.t==='e')en.add(i)}const bw=Math.max(3,(W-16)/n*.6);
- h+=du.map((a,i)=>a?`<rect x="${(X(i)-bw/2).toFixed(1)}" y="${Y(a).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H-24-Y(a)).toFixed(1)}" rx="1.5" fill="#4db5ff" opacity=".55"/>`:'').join('');
- h+=`<path d="M8 ${H-24}H${W-8}" stroke="#57504a"/>`+T(8,H-6,'1','#b9b1a6','start')+T(X(14),H-6,'15','#b9b1a6','middle')+T(W-8,H-6,n,'#b9b1a6','end');
- if(B)h+=`<path d="M8 ${Y(B)}H${W-8}" stroke="#fff" stroke-dasharray="4 5"/>`+T(8,Y(B)-7,'Budget '+E0(B),'#fff','start');
+ const T=(x,y,t,f,a)=>`<text x="${x}" y="${y}" fill="${f}" text-anchor="${a}" font-size="13" font-weight="500" stroke="#fff" stroke-width="4" paint-order="stroke">${esc(t)}</text>`;let h='';const du=Array(n).fill(0),en=new Set();for(const t of txs(m)){const i=+t.d.slice(8)-1;if(t.t==='u')du[i]+=t.a;else if(t.t==='e')en.add(i)}const bw=Math.max(3,(W-16)/n*.6);
+ h+=du.map((a,i)=>a?`<rect x="${(X(i)-bw/2).toFixed(1)}" y="${Y(a).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H-24-Y(a)).toFixed(1)}" rx="1.5" fill="#0a72c4" opacity=".55"/>`:'').join('');
+ h+=`<path d="M8 ${H-24}H${W-8}" stroke="#c5cad1"/>`+T(8,H-6,'1','#5b616b','start')+T(X(14),H-6,'15','#5b616b','middle')+T(W-8,H-6,n,'#5b616b','end');
+ if(B)h+=`<path d="M8 ${Y(B)}H${W-8}" stroke="#14161a" stroke-dasharray="4 5"/>`+T(8,Y(B)-7,'Budget '+E0(B),'#14161a','start');
  let py=p.at(-1)?Y(p[Math.min(n,p.length)-1])-8:null;
- if(p.at(-1))h+=`<path d="${path(p)}" fill="none" stroke="#8f877c" stroke-width="2"/>`;
+ if(p.at(-1))h+=`<path d="${path(p)}" fill="none" stroke="#9aa1ab" stroke-width="2"/>`;
  if(c.at(-1)){const x=X(c.length-1),y=Y(c.at(-1));let ly=y-10;if(py!==null&&x>W*.55&&Math.abs(ly-py)<17)py=ly<py?Math.min(ly+34,H-30):ly-17;
-  h+=`<path d="${path(c)}L${x} ${H-24}L8 ${H-24}Z" fill="#4db5ff" opacity=".1"/><path d="${path(c)}" fill="none" stroke="#4db5ff" stroke-width="3" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="5" fill="#4db5ff"/>`+T(Math.min(Math.max(x,60),W-8),ly,'Speso '+E0(c.at(-1)),'#8fd0ff',x>W/2?'end':'middle')}
- if(py!==null)h+=T(W-8,py,fmt(mAdd(m,-1),{month:'long'}),'#b9b1a6','end');
- if(!c.at(-1)&&!p.at(-1))h+=T(W/2,H/2,'Qui vedrai le spese giorno per giorno','#b9b1a6','middle');
- h+=[...en].map(i=>`<circle cx="${X(i).toFixed(1)}" cy="${H-24}" r="4" fill="#fff" stroke="#12100e" stroke-width="1.5"/>`).join('');
+  h+=`<path d="${path(c)}L${x} ${H-24}L8 ${H-24}Z" fill="#0a72c4" opacity=".1"/><path d="${path(c)}" fill="none" stroke="#0a72c4" stroke-width="3" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="5" fill="#0a72c4"/>`+T(Math.min(Math.max(x,60),W-8),ly,'Speso '+E0(c.at(-1)),'#0a5c9e',x>W/2?'end':'middle')}
+ if(py!==null)h+=T(W-8,py,fmt(mAdd(m,-1),{month:'long'}),'#5b616b','end');
+ if(!c.at(-1)&&!p.at(-1))h+=T(W/2,H/2,'Qui vedrai le spese giorno per giorno','#5b616b','middle');
+ h+=[...en].map(i=>`<circle cx="${X(i).toFixed(1)}" cy="${H-24}" r="4" fill="#14161a" stroke="#fff" stroke-width="1.5"/>`).join('');
  v.innerHTML=h+'<g id="cur"></g>';$('chh').hidden=!txs(m).length;showDay()};
 /* giorno scelto sul grafico */
 const showDay=()=>{if(S.dm!==S.m)S.d=0;const d=S.d,g=$('cur');$('day').hidden=!d;if(!g||!geo)return;if(!d){g.innerHTML='';return}
  const{X,Y,c,n,W,H}=geo,x=X(d-1),k=S.m+'-'+p2(d),l=txs(S.m).filter(t=>t.d===k).sort((a,b)=>b.a-a.a),u=sum(l,'u'),e=sum(l,'e'),tx=Math.min(Math.max(x,14),W-14);
- g.innerHTML=`<path d="M${x} 6V${H-24}" stroke="#fff" stroke-width="1.5"/>${d<=c.length?`<circle cx="${x}" cy="${Y(c[d-1])}" r="6" fill="#fff" stroke="#4db5ff" stroke-width="3"/>`:''}<rect x="${tx-14}" y="${H-21}" width="28" height="20" rx="5" fill="#fff"/><text x="${tx}" y="${H-6}" fill="#12100e" text-anchor="middle" font-size="13" font-weight="700">${d}</text>`;
+ g.innerHTML=`<path d="M${x} 6V${H-24}" stroke="#14161a" stroke-width="1.5"/>${d<=c.length?`<circle cx="${x}" cy="${Y(c[d-1])}" r="6" fill="#fff" stroke="#0a72c4" stroke-width="3"/>`:''}<rect x="${tx-14}" y="${H-21}" width="28" height="20" rx="5" fill="#14161a"/><text x="${tx}" y="${H-6}" fill="#fff" text-anchor="middle" font-size="13" font-weight="700">${d}</text>`;
  const w=fmt(k,{weekday:'long',day:'numeric',month:'long'});$('dn').textContent=w[0].toUpperCase()+w.slice(1);
  $('ds').textContent=[u&&'Uscite '+E(u),e&&'Entrate '+E(e)].filter(Boolean).join(', ')||(l.length?'Solo giroconti':'Nessun movimento in questo giorno');
  $('dl').innerHTML=l.map(t=>line(t)).join('');const has=dayset();$('dp').disabled=!has.some(q=>q<d);$('dx').disabled=!has.some(q=>q>d)};
