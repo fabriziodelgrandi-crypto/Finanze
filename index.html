@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icona-euro-180.png"><link rel="icon" href="icona-euro-512.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icona-anello-180.png"><link rel="icon" href="icona-anello-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Finanze"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#eef5fc">
 <title>Le mie finanze</title>
 <style>
@@ -168,8 +168,10 @@ input,select{background-color:#ffffffa8}
 #fab{background:linear-gradient(180deg,#1a7fd0e6,#0a6ab8e0);box-shadow:0 10px 28px #0a72c44d,inset 0 1px 0 #ffffff8c,inset 0 0 0 1px #ffffff47}
 nav{background:#ffffff8c;border-right:1px solid #ffffffc0;box-shadow:0 0 40px #0b2f5526}
 dialog{background:#ffffffd1;box-shadow:var(--gl),0 20px 60px #0b2f5540}dialog::backdrop,#shade{background:#0b2f5538}
-#bar #plus{width:44px;min-height:44px;height:44px;border-radius:50%;margin-right:8px;color:#fff;background:linear-gradient(180deg,#1a7fd0,#0a6ab8);box-shadow:0 4px 14px #0a72c44d,inset 0 1px 0 #ffffff80}
-@media(max-width:699px),(max-height:499px){#fab{display:none}body{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}#toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))}}
+#bar #plus{display:grid;place-items:center;padding:0;flex:none;width:44px;min-height:44px;height:44px;border-radius:50%;margin-right:8px;color:#fff;background:linear-gradient(180deg,#1a7fd0,#0a6ab8);box-shadow:0 4px 14px #0a72c44d,inset 0 1px 0 #ffffff80}
+#fab{display:none}body{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}#toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+/* iPad: stessa riga del titolo, senza menu */
+@media(min-width:700px) and (min-height:500px){#bar{display:flex;align-items:center;position:sticky;top:0;z-index:6;font:700 var(--t3) var(--ff);padding:calc(8px + env(safe-area-inset-top,0px)) max(4vw,calc((100% - 1100px)/2 + 4vw)) 8px}#burger{display:none}#bar #plus{margin:0}}
 dialog button:not(.p):not(.q),.seg :not(:checked)+span{background:#0b2f5514}
 .hc{border-radius:22px;padding:18px;position:relative;text-align:left;font:400 var(--corpo) var(--ff);white-space:normal;display:block;width:100%;min-height:0}
 .gl{background:#ffffffa8;box-shadow:var(--gl)}.hg>.hc{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}.hg .wk{margin-top:auto;padding-top:10px;height:94px}.hg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
