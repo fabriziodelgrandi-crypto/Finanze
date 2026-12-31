@@ -64,7 +64,7 @@ nav a{color:var(--ink);min-height:54px}nav.open{transform:none;visibility:visibl
 @media(min-width:700px) and (min-height:500px){body{padding-left:calc(184px + env(safe-area-inset-left,0px))}
 nav{width:calc(184px + env(safe-area-inset-left,0px))}#shade{display:none}#fab{right:24px}#toast{left:calc(200px + env(safe-area-inset-left,0px))}}
 </style>
-<div id="bar"><button id="burger" aria-label="Apri il menu" aria-expanded="false" aria-controls="nav"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><span class="g">Le mie finanze</span><button id="plus" data-do="tx" aria-label="Aggiungi un movimento"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button></div>
+<div id="bar"><button id="burger" aria-label="Apri il menu" aria-expanded="false" aria-controls="nav"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><span class="g">Le mie finanze</span><button id="cloud" hidden aria-label="Sincronizzazione"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.500 4.500 0 01-.5-8.970A6 6 0 0118 10.500a3.800 3.800 0 01-.5 7.500z"/></svg></button><button id="plus" data-do="tx" aria-label="Aggiungi un movimento"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button></div>
 <div id="msg" role="status" hidden><div class="w" id="msgt"></div></div>
 <header id="top"><div class="w">
  <div class="row"><button id="prev" aria-label="Mese precedente">‹</button><h1 id="mlabel">Le mie finanze</h1><button id="next" aria-label="Mese successivo">›</button></div>
@@ -104,7 +104,10 @@ main{padding-block:20px}section{display:grid;gap:16px}
  <div class="cols" style="gap:10px"><input id="s-q" type="search" placeholder="Cerca in tutti i mesi" aria-label="Cerca"><select id="s-c" aria-label="Categoria"></select></div>
  <div id="recat" class="panel" hidden><h2>Nuove categorie</h2><p id="rct" style="margin:6px 0 12px"></p><div class="row" style="justify-content:flex-start"><button class="p" id="rcy">Sposta</button><button id="rcn" style="background:var(--bg)">Lascia così</button></div></div>
  <div id="txs"></div>
- <div class="panel"><h2>Copia di sicurezza</h2><p class="soft" style="margin:6px 0 12px">I dati sono solo su questo dispositivo. Salva ogni tanto una copia su iCloud Drive.</p><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="p" id="bk">Salva copia</button><button class="p" id="rs">Ripristina</button><input type="file" id="rf" accept=".json,application/json" hidden></div></div>
+ <div class="panel" id="sy-p"><h2>Sincronizzazione</h2>
+  <div id="sy-off"><p class="soft" style="margin:6px 0 12px">Tieni uguali iPhone e iPad. I dati vengono cifrati qui, prima di partire, e salvati nel tuo spazio privato su GitHub.</p><button class="p" id="sy-open">Collega questo dispositivo</button></div>
+  <div id="sy-on" hidden><p id="sy-st" class="soft" role="status" style="margin:6px 0 12px"></p><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="p" id="sy-now">Sincronizza ora</button><button class="p" id="sy-copy">Collega l'altro dispositivo</button><button class="q red" id="sy-stop">Scollega</button></div><p class="sm soft" style="margin-top:10px">"Collega l'altro dispositivo" copia un codice con la chiave: incollalo solo nella tua app, mai in chat o in un messaggio.</p></div></div>
+ <div class="panel"><h2>Copia di sicurezza</h2><p id="sy-no" class="soft" style="margin:6px 0 12px">I dati sono solo su questo dispositivo. Salva ogni tanto una copia su iCloud Drive.</p><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="p" id="bk">Salva copia</button><button class="p" id="rs">Ripristina</button><input type="file" id="rf" accept=".json,application/json" hidden></div></div>
 </section>
 
 <section id="v-budget" hidden>
@@ -145,6 +148,10 @@ form{display:grid;gap:14px;margin-top:14px}label{display:grid;gap:5px;font-weigh
 </style>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><form id="frm" novalidate><div id="ff" style="display:grid;gap:14px"></div><p id="err" class="red" role="alert"></p>
  <div class="row"><button type="button" id="del" class="q red">Elimina</button><span class="g"></span><button type="button" id="cancel">Annulla</button><button class="p" id="ok">Salva</button></div></form></dialog>
+<dialog id="sdlg" aria-labelledby="sdt"><h2 id="sdt">Collega questo dispositivo</h2><form id="sf" novalidate>
+ <div id="sy-1" style="display:grid;gap:14px"><label>Chiave di accesso, o codice dall'altro dispositivo<input id="sy-k" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label><label>Spazio dati<input id="sy-r" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p class="sm soft">La chiave resta su questo dispositivo e non finisce nelle copie di sicurezza.</p></div>
+ <div id="sy-2" style="display:grid;gap:14px" hidden><p id="sy-t"></p><p id="sy-w" class="red" hidden></p><label>Password<input id="sy-pw" type="password" autocomplete="off"></label><label id="sy-c2">Ripeti la password<input id="sy-pw2" type="password" autocomplete="off"></label></div>
+ <p id="sy-e" class="red" role="alert"></p><div class="row"><span class="g"></span><button type="button" id="sy-x">Annulla</button><button class="p" id="sy-go">Continua</button></div></form></dialog>
 <dialog id="idlg" aria-labelledby="it"><h2 id="it">Importa estratto conto</h2>
  <p class="soft" style="margin-top:8px">Scegli il file della banca: PDF, CSV o Excel. Viene letto su questo dispositivo, senza inviarlo a nessuno. Prima di salvare controlli tutto tu.</p>
  <form id="ifrm"><label>File<input type="file" id="file" accept=".pdf,.csv,.txt,.tsv,.xlsx,.xls,application/pdf,text/csv" style="padding:9px"></label><p id="ierr" class="red" role="alert"></p>
@@ -168,6 +175,7 @@ input,select{background-color:#ffffffa8}
 #fab{background:linear-gradient(180deg,#1a7fd0e6,#0a6ab8e0);box-shadow:0 10px 28px #0a72c44d,inset 0 1px 0 #ffffff8c,inset 0 0 0 1px #ffffff47}
 nav{background:#ffffff8c;border-right:1px solid #ffffffc0;box-shadow:0 0 40px #0b2f5526}
 dialog{background:#ffffffd1;box-shadow:var(--gl),0 20px 60px #0b2f5540}dialog::backdrop,#shade{background:#0b2f5538}
+#bar #cloud{width:40px;min-height:44px;padding:0;display:grid;place-items:center;background:none;color:var(--acc);position:relative}#bar #cloud[hidden]{display:none}#cloud::after{content:'';position:absolute;right:5px;bottom:9px;width:9px;height:9px;border-radius:9px;background:#12855a;border:2px solid #fff}#cloud[data-s=run]::after{background:#0a72c4}#cloud[data-s=wait]::after{background:#8a93a0}#cloud[data-s=err]::after{background:#c4202f}
 #bar #plus{display:grid;place-items:center;padding:0;flex:none;width:44px;min-height:44px;height:44px;border-radius:50%;margin-right:8px;color:#fff;background:linear-gradient(180deg,#1a7fd0,#0a6ab8);box-shadow:0 4px 14px #0a72c44d,inset 0 1px 0 #ffffff80}
 #fab{display:none}body{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}#toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 /* iPad: stessa riga del titolo, senza menu */
@@ -198,13 +206,13 @@ const store=(()=>{const K='fin:',L=[],get=p=>{const x=localStorage.getItem(K+p);
 const keys=()=>Object.keys(localStorage).filter(k=>k.startsWith(K)).map(k=>k.slice(K.length));
 const snap=p=>{const d=get(p);return{id:p.split('/').pop(),exists:!!d,data:()=>d,metadata:{fromCache:false}}};
 const list=c=>({docs:keys().filter(p=>p.slice(0,p.lastIndexOf('/'))===c).sort().map(snap),metadata:{fromCache:false}});
-const fire=()=>L.forEach(([c,f])=>f(list(c)));
+const W=[],tell=()=>L.forEach(([c,f])=>f(list(c))),fire=()=>{tell();W.forEach(f=>f())};
 const put=(p,d)=>{try{localStorage.setItem(K+p,JSON.stringify(d))}catch{throw{code:'quota_exceeded'}}};
 const merge=(a,b)=>{const r={...a};for(const k in b)r[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])?merge(r[k]||{},b[k]):b[k];return r};
 const doc=p=>({get:async()=>snap(p),set:async d=>{put(p,d);fire()},update:async d=>{put(p,merge(get(p)||{},d));fire()},delete:async()=>{localStorage.removeItem(K+p);fire()},collection:c=>col(p+'/'+c)});
 const col=c=>({doc:i=>doc(c+'/'+i),onSnapshot:f=>{L.push([c,f]);queueMicrotask(()=>f(list(c)))}});
-addEventListener('storage',fire);
-return{doc,collection:col,dump:()=>Object.fromEntries(keys().map(k=>[k,get(k)])),load:o=>{const old=store.dump();for(const k of keys())localStorage.removeItem(K+k);try{for(const k in o)put(k,o[k])}catch(e){for(const k of keys())localStorage.removeItem(K+k);for(const k in old)put(k,old[k]);fire();throw e}fire()}}})();
+addEventListener('storage',tell);
+return{doc,collection:col,watch:f=>W.push(f),apply:o=>{for(const k of keys())if(!(k in o))localStorage.removeItem(K+k);for(const k in o){const s=JSON.stringify(o[k]);if(localStorage.getItem(K+k)!==s)localStorage.setItem(K+k,s)}tell()},dump:()=>Object.fromEntries(keys().map(k=>[k,get(k)])),load:o=>{const old=store.dump();for(const k of keys())localStorage.removeItem(K+k);try{for(const k in o)put(k,o[k])}catch(e){for(const k of keys())localStorage.removeItem(K+k);for(const k in old)put(k,old[k]);fire();throw e}fire()}}})();
 const saveFile=async(name,data,type)=>{const f=new File([data],name,{type});if(navigator.canShare?.({files:[f]})&&/iPhone|iPad|Mobile/.test(navigator.userAgent))return navigator.share({files:[f]});const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
 window.claude={use:async n=>n==='db'?store:n==='user'?{id:async()=>'io'}:{save:x=>saveFile(x.filename,x.data,'text/csv')}};
 navigator.storage?.persist?.();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -485,6 +493,70 @@ small.addEventListener('change',()=>menu(false));menu(false);
 $('bk').onclick=()=>saveFile('finanze-copia-'+today()+'.json',JSON.stringify({app:'finanze',v:1,dati:store.dump()}),'application/json').then(()=>toast('Copia pronta')).catch(e=>e?.name!=='AbortError'&&toast('Copia non salvata: riprova.'));
 $('rs').onclick=()=>$('rf').click();
 $('rf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text()),ok=k=>/^data\/users\/io\/app\/(months|cats|goals|subs|loans|cfg)\/[\w-]+$/.test(k);if(j.app!=='finanze'||!j.dati||!Object.keys(j.dati).every(ok))throw 0;const old=store.dump();known.clear();store.load(j.dati);toast('Copia ripristinata al posto dei dati di prima',async()=>{known.clear();store.load(old)})}catch{toast('Questo file non è una copia valida. I tuoi dati non sono cambiati.')}};
+
+/* ---- sincronizzazione cifrata tra dispositivi, tramite un repository GitHub privato ----
+   I dati sono divisi in unita (un movimento, un abbonamento, un versamento...), ognuna con l'ora dell'ultima modifica.
+   Vince la modifica piu recente; le eliminazioni restano segnate. Online va solo un file cifrato (AES-GCM, chiave PBKDF2). */
+const SY={c:null,key:null,busy:false,again:false,st:'off',msg:'',last:0,t:0};
+const PRE='data/users/io/app/',ls={g:k=>{try{return JSON.parse(localStorage.getItem('fin-sync:'+k))}catch{return null}},s:(k,v)=>localStorage.setItem('fin-sync:'+k,JSON.stringify(v)),d:k=>localStorage.removeItem('fin-sync:'+k)};
+const units=()=>{const o={},d=store.dump();for(const k in d){if(!k.startsWith(PRE))continue;const p=k.slice(PRE.length),v=d[k];if(p.startsWith('months/')){for(const i in v.tx||{})if(v.tx[i])o[p+'#'+i]=v.tx[i]}else if(p.startsWith('goals/')){const{log,...r}=v;o[p]=r;for(const i in log||{})if(log[i])o[p+'#'+i]=log[i]}else o[p]=v}return o};
+const join=u=>{const o={};for(const k in u){const[p,i]=k.split('#');if(!i)o[PRE+p]={...(p.startsWith('goals/')?{log:o[PRE+p]?.log||{}}:{}),...u[k]}}
+ for(const k in u){const[p,i]=k.split('#');if(!i)continue;if(p.startsWith('months/'))(o[PRE+p]??={tx:{}}).tx[i]=u[k];else if(o[PRE+p])o[PRE+p].log[i]=u[k]}return o};
+/* meta: per ogni unita [ora, testo]; testo null = eliminata */
+const stamp=()=>{const m=ls.g('meta')||{},u=units(),n=Date.now(),live=Object.keys(m).filter(k=>m[k][1]!==null);let ch=false;if(!Object.keys(u).length&&live.length>5)return{m,ch,lost:true};
+ for(const k in u){const s=JSON.stringify(u[k]);if(!m[k]||m[k][1]!==s){m[k]=[Math.max(n,(m[k]?.[0]||0)+1),s];ch=true}}for(const k of live)if(!(k in u)){m[k]=[Math.max(n,m[k][0]+1),null];ch=true}if(ch)ls.s('meta',m);return{m,ch}};
+const mix=(a,b)=>{const r={...a};for(const k in b){const x=a[k],y=b[k];if(!x||y[0]>x[0]||(y[0]===x[0]&&String(y[1])>String(x[1])))r[k]=y}return r};
+const same=(a,b)=>{const x=Object.keys(a);return x.length===Object.keys(b).length&&x.every(k=>b[k]&&b[k][0]===a[k][0]&&b[k][1]===a[k][1])};
+const applyMeta=m=>{const u={};for(const k in m)if(m[k][1]!==null)u[k]=JSON.parse(m[k][1]);store.apply(join(u));ls.s('meta',m)};
+/* cifratura */
+const b64=b=>{let s='';b=new Uint8Array(b);for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)},un64=s=>Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0));
+const pipe=async(b,T)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(T)).arrayBuffer());
+const mkKey=async(p,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},await crypto.subtle.importKey('raw',new TextEncoder().encode(p.normalize('NFC')),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+const seal=async m=>{const iv=crypto.getRandomValues(new Uint8Array(12)),z=await pipe(new TextEncoder().encode(JSON.stringify(m)),new CompressionStream('gzip'));return JSON.stringify({app:'finanze',v:1,salt:SY.c.salt,iv:b64(iv),dati:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},SY.key,z))})};
+const unseal=async(f,key)=>{let z;try{z=await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(f.iv)},key,un64(f.dati))}catch{throw{k:'pass'}}return JSON.parse(new TextDecoder().decode(await pipe(z,new DecompressionStream('gzip'))))};
+/* la chiave derivata resta sul dispositivo e non e leggibile; la password non viene salvata */
+const idb=(m,f)=>new Promise((ok,no)=>{const r=indexedDB.open('fin-sync',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onerror=()=>no(r.error);r.onsuccess=()=>{const t=r.result.transaction('k',m),q=f(t.objectStore('k'));t.oncomplete=()=>{r.result.close();ok(q.result)};t.onerror=()=>no(t.error)}});
+/* GitHub */
+const gh=async(c,path,o={})=>{let r;const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),25000);try{r=await fetch('https://api.github.com/repos/'+c.repo+path,{...o,signal:ac.signal,cache:'no-store',headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',Authorization:'Bearer '+c.token,...(o.body?{'Content-Type':'application/json'}:{})}})}catch{throw{k:'net'}}finally{clearTimeout(tm)}
+ if(r.ok)return r.json();if(r.status===401)throw{k:'token'};if(r.status===404)throw{k:'404'};if(r.status===409||r.status===422)throw{k:'conf'};if(r.status===429||(r.status===403&&r.headers.get('x-ratelimit-remaining')==='0'))throw{k:'rate'};if(r.status===403)throw{k:'perm'};throw{k:'net'}};
+const pull=async c=>{let f;try{f=await gh(c,'/contents/dati-cifrati.json')}catch(e){if(e.k==='404')return null;throw e}if(!f.content)f={...await gh(c,'/git/blobs/'+f.sha),sha:f.sha};return{sha:f.sha,f:JSON.parse(new TextDecoder().decode(un64(f.content)))}};
+const push=async(m,sha)=>gh(SY.c,'/contents/dati-cifrati.json',{method:'PUT',body:JSON.stringify({message:'Aggiorna i dati cifrati',content:b64(new TextEncoder().encode(await seal(m))),...(sha?{sha}:{})})});
+const ERR={net:'Non riesco a collegarmi. Riprovo da solo appena torna la connessione.',token:'La chiave di accesso non è valida o è scaduta. Creane una nuova su GitHub e ricollega questo dispositivo.','404':'Non trovo lo spazio dati, oppure la chiave non lo comprende. Controlla nome e "Repository access".',perm:'La chiave non può scrivere. Su GitHub imposta il permesso "Contents" su "Read and write".',pass:'La password non è quella usata per questi dati.',rate:'Troppe richieste a GitHub. Riprovo tra qualche minuto.',pub:'Questo spazio è pubblico. Per sicurezza uso solo spazi privati: rendilo privato su GitHub e riprova.',conf:'L\'altro dispositivo sta salvando in questo momento. Riprovo tra poco.'};
+const errT=e=>ERR[e?.k]||'Qualcosa non ha funzionato. Riprova tra poco.';
+const setSt=(st,msg='')=>{SY.st=st;SY.msg=msg;syUI()};
+const syncNow=async()=>{if(!SY.c||!SY.key)return;if(SY.busy){SY.again=true;return}SY.busy=true;clearTimeout(SY.t);setSt('run');
+ try{await q;for(let i=0;;i++){const r=await pull(SY.c);if(r&&r.f.salt!==SY.c.salt)throw{k:'pass'};const R=r?await unseal(r.f,SY.key):{},s=stamp();if(s.lost){applyMeta(mix(s.m,R));continue}const M=mix(s.m,R);
+  if(!same(M,s.m))applyMeta(M);if(same(M,R))break;try{await push(M,r?.sha);break}catch(e){if(e.k==='conf'&&i<4){await new Promise(z=>setTimeout(z,300+Math.random()*900));continue}throw e}}
+  SY.last=Date.now();ls.s('last',SY.last);setSt('ok')}
+ catch(e){setSt(e?.k==='net'||e?.k==='rate'||e?.k==='conf'?'wait':'err',errT(e));if(['net','rate','conf'].includes(e?.k))SY.t=setTimeout(syncNow,e.k==='rate'?3e5:3e4)}
+ SY.busy=false;if(SY.again){SY.again=false;later(1500)}};
+const later=(n=2500)=>{if(!SY.c)return;clearTimeout(SY.t);SY.t=setTimeout(syncNow,n)};
+store.watch(()=>later());
+addEventListener('online',()=>later(500));document.addEventListener('visibilitychange',()=>{if(!SY.c)return;if(document.hidden){if(stamp().ch)syncNow()}else later(200)});
+setInterval(()=>{if(SY.c&&!document.hidden&&SY.st==='ok')syncNow()},45000);
+/* interfaccia */
+const ago=t=>{if(!t)return'mai';const d=new Date(t),k=iso(d);return(k===today()?'oggi':rel(k))+' alle '+p2(d.getHours())+':'+p2(d.getMinutes())};
+const syUI=()=>{const on=!!SY.c;$('cloud').hidden=!on;$('cloud').dataset.s=SY.st;$('cloud').setAttribute('aria-label','Sincronizzazione: '+(SY.st==='ok'?'aggiornata':SY.st==='run'?'in corso':SY.st==='wait'?'in attesa':'problema'));
+ $('sy-off').hidden=on;$('sy-on').hidden=!on;if(on)$('sy-st').textContent=SY.st==='run'?'Sincronizzo…':SY.st==='ok'?'Aggiornata '+ago(SY.last)+'.':SY.msg||'In attesa.';$('sy-st').classList.toggle('red',SY.st==='err');
+ $('sy-no').textContent=on?'I dati sono su questo dispositivo e, cifrati, nel tuo spazio privato. Una copia ogni tanto resta utile.':'I dati sono solo su questo dispositivo. Salva ogni tanto una copia su iCloud Drive.'};
+const syErr=t=>$('sy-e').textContent=t||'';let syTmp=null;
+const syOpen=()=>{syTmp=null;$('sf').reset();syErr();const o=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'';$('sy-r').value=(o?o+'/':'')+'finanze-dati';$('sy-1').hidden=false;$('sy-2').hidden=true;$('sy-go').textContent='Continua';$('sy-go').disabled=false;$('sdlg').showModal()};
+$('sy-open').onclick=syOpen;$('sy-x').onclick=()=>$('sdlg').close();$('sy-now').onclick=()=>syncNow();$('cloud').onclick=()=>{location.hash='movimenti';setTimeout(()=>$('sy-p').scrollIntoView({block:'center'}),150);syncNow()};
+$('sy-copy').onclick=async()=>{try{await navigator.clipboard.writeText('finanze:'+btoa(JSON.stringify([SY.c.repo,SY.c.token])));toast('Codice copiato: incollalo sull\'altro dispositivo entro un paio di minuti')}catch{toast('Non riesco a copiare il codice.')}};
+$('sy-stop').onclick=()=>{const b=$('sy-stop');if(b.dataset.ok){delete b.dataset.ok;b.textContent='Scollega';SY.c=null;SY.key=null;clearTimeout(SY.t);for(const k of['c','meta','last'])ls.d(k);idb('readwrite',s=>s.delete('key')).catch(()=>{});setSt('off');toast('Scollegato. I dati restano su questo dispositivo.')}else{b.dataset.ok=1;b.textContent='Tocca ancora per scollegare';setTimeout(()=>{if(b.dataset.ok){delete b.dataset.ok;b.textContent='Scollega'}},5000)}};
+$('sf').onsubmit=async e=>{e.preventDefault();syErr();const go=$('sy-go');if(go.disabled)return;go.disabled=true;const tx=go.textContent;go.textContent='Un momento…';
+ try{if(!syTmp){let t=$('sy-k').value.trim(),repo=$('sy-r').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,'');if(t.startsWith('finanze:'))try{[repo,t]=JSON.parse(atob(t.slice(8)))}catch{throw'Il codice non è completo: copialo di nuovo dall\'altro dispositivo.'}
+   if(!/^[\w.-]+\/[\w.-]+$/.test(repo))throw'Scrivi lo spazio dati come nome-utente/finanze-dati.';if(!/^[\w-]{20,}$/.test(t))throw'Incolla la chiave completa: inizia con github_pat_.';
+   const c={repo,token:t},info=await gh(c,'');if(!info.private)throw{k:'pub'};const r=await pull(c);syTmp={c,r};$('sy-1').hidden=true;$('sy-2').hidden=false;const n=all().length,mine=Object.keys(units()).length;
+   $('sy-t').textContent=r?'Qui ci sono già i dati di un altro dispositivo. Scrivi la stessa password che hai usato lì.':'Scegli la password che cifra i dati. Conservala bene: senza, i dati online non si possono recuperare, nemmeno da me o da GitHub.';
+   $('sy-w').hidden=!(r&&mine);$('sy-w').textContent=r&&mine?`Attenzione: i dati di questo dispositivo${n?' ('+(n===1?'1 movimento':n+' movimenti')+')':''} vengono sostituiti da quelli online.`:'';$('sy-c2').hidden=!!r;go.textContent=r&&mine?'Sostituisci e collega':'Collega';go.disabled=false;$('sy-pw').focus();return}
+  const p=$('sy-pw').value,{c,r}=syTmp;if(!r){if(p.length<10)throw'La password deve avere almeno 10 caratteri.';if(p!==$('sy-pw2').value)throw'Le due password non sono uguali.'}else if(!p)throw'Scrivi la password.';
+  c.salt=r?r.f.salt:b64(crypto.getRandomValues(new Uint8Array(16)));const key=await mkKey(p,un64(c.salt));let old=null;
+  if(r){const m=await unseal(r.f,key);old=Object.keys(units()).length?store.dump():null;SY.c=c;SY.key=key;known.clear();applyMeta(m)}else{SY.c=c;SY.key=key;ls.d('meta');try{await push(stamp().m)}catch(e){SY.c=SY.key=null;ls.d('meta');throw e}}
+  if(old)try{ls.s('prima',old)}catch{}
+  await idb('readwrite',s=>s.put(key,'key'));ls.s('c',c);SY.last=Date.now();ls.s('last',SY.last);$('sf').reset();$('sdlg').close();setSt('ok');toast('Dispositivo collegato');later(300)}
+ catch(x){syErr(typeof x==='string'?x:errT(x));go.textContent=tx}finally{go.disabled=false}};
+(async()=>{const c=ls.g('c');syUI();if(!c)return;try{const k=await idb('readonly',s=>s.get('key'));if(!k)throw 0;SY.c=c;SY.key=k;SY.last=ls.g('last')||0;SY.st='ok';syUI();syncNow()}catch{toast('Sincronizzazione da ricollegare: vai in Movimenti.')}})();
 
 /* comandi */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(b.id==='hx'){S.hx=!S.hx;R.home();$('hx')?.focus({preventScroll:true})}else if(d.do==='imp')imp();else if(d.do)open(d.do);else if(d.go)location.hash=d.go;else if(d.tx)open('tx',d.tx);else if(d.delc)open('delcat',d.delc);else if(d.cat)open('cat',d.cat);else if(d.goal)open('goal',d.goal);else if(d.sub)open('sub',d.sub);else if(d.loan)open('loan',d.loan);else if(d.cfg)open('conto',S.cfg.conto?'conto':'');else if(d.add)open('move','+'+d.add);else if(d.take)open('move','-'+d.take);else if(d.pay)pay(d.pay)});
