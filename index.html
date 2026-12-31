@@ -68,7 +68,7 @@ nav{width:calc(184px + env(safe-area-inset-left,0px))}#shade{display:none}#fab{r
 <div id="msg" role="status" hidden><div class="w" id="msgt"></div></div>
 <header id="top"><div class="w">
  <div class="row"><button id="prev" aria-label="Mese precedente">‹</button><h1 id="mlabel">Le mie finanze</h1><button id="next" aria-label="Mese successivo">›</button></div>
- <div id="hero" class="big"><div><p class="soft">Saldo del mese</p><div id="bal">–</div>
+ <div id="hero" class="big"><div><p class="soft" id="ball">Saldo del mese</p><div id="bal">–</div><p class="sm soft" id="bals"></p>
   <dl><div><dt>Entrate</dt><dd id="in">–</dd></div><div><dt>Uscite</dt><dd id="out">–</dd></div></dl><p id="hint">Carico i tuoi dati…</p></div>
   <div><svg id="ch" tabindex="0" role="group" aria-label="Spese del mese giorno per giorno. Usa le frecce sinistra e destra per cambiare giorno."></svg><p id="chh" hidden>Scorri il dito sul grafico per vedere ogni giorno. Le colonne sono le spese del giorno, i punti neri le entrate.</p></div></div>
 </div></header>
@@ -243,8 +243,14 @@ let dl=null;
 const cats=()=>{const r=BASE.map(([id,n,k])=>({id,n,k,b:0,...S.cats[id]}));for(const id in S.cats)if(!BASE.some(x=>x[0]===id))r.push({id,b:0,k:'u',...S.cats[id]});return r};
 const live=id=>S.cats[id]?.x===2?'altro':id,vivo=o=>o&&{...o,c:live(o.c)};
 const cn=id=>cats().find(c=>c.id===live(id))?.n||'Altro';
-const txs=m=>Object.entries(S.mon[m]||{}).filter(x=>x[1]).map(([id,t])=>({id,...vivo(t)}));
-const all=()=>Object.keys(S.mon).flatMap(txs);
+const txr=m=>Object.entries(S.mon[m]||{}).filter(x=>x[1]).map(([id,t])=>({id,...vivo(t)}));
+const all=()=>Object.keys(S.mon).flatMap(txr);
+/* il "mese" va da uno stipendio al giorno prima del successivo: con lo stipendio a fine mese, gennaio parte il 31 dicembre. Senza saldo impostato e il mese del calendario */
+const dN=(s,n)=>{const q=D(s);q.setDate(q.getDate()+n);return iso(q)};
+const pst=M=>{const c=S.cfg.conto,g=+(c?.g||0);if(!c||g===1)return M+'-01';const b=g===0||g>15?mAdd(M,-1):M,nom=b+'-'+p2(g?Math.min(g,days(b)):days(b));
+ const st=[mAdd(b,-1),b,mAdd(b,1)].flatMap(txr).filter(x=>x.t==='e'&&x.c==='stipendio'&&Math.abs(gap(x.d,nom))<=4).sort((x,y)=>y.a-x.a)[0];return st?st.d:nom};
+const pend=M=>dN(pst(mAdd(M,1)),-1),per=d=>{const m=d.slice(0,7);return[mAdd(m,1),m].find(k=>d>=pst(k))||mAdd(m,-1)},pdays=M=>{const o=[],e=pend(M);for(let d=pst(M);d<=e&&o.length<70;d=dN(d,1))o.push(d);return o};
+const txs=M=>{const a=pst(M),e=pend(M);return[mAdd(M,-1),M,mAdd(M,1)].flatMap(txr).filter(x=>x.d>=a&&x.d<=e)};
 const sum=(l,k)=>l.reduce((s,t)=>s+(t.t===k?t.a:0),0);
 const saved=g=>Object.values(g.log||{}).reduce((s,x)=>s+(x?x.a:0),0);
 /* piano rate: stesso giorno del mese, dalla data di inizio alla data di fine */
@@ -269,13 +275,13 @@ let tmr;const toast=(t,undo)=>{$('tt').textContent=t;$('toast').hidden=false;$('
 const note=t=>{$('msg').hidden=!t;$('msgt').textContent=t||''};
 
 /* disegno */
-let geo=null;const chart=()=>{const v=$('ch'),W=v.clientWidth,H=v.clientHeight;if(!W)return;const m=S.m,n=days(m),cum=k=>{const a=Array(days(k)).fill(0);for(const t of txs(k))if(t.t==='u')a[+t.d.slice(8)-1]+=t.a;let s=0;return a.map(x=>s+=x)};
- const cm=today().slice(0,7);let c=cum(m),p=cum(mAdd(m,-1));if(m===cm)c=c.slice(0,Math.max(+today().slice(8),...txs(m).map(t=>+t.d.slice(8))));
+let geo=null;const chart=()=>{const v=$('ch'),W=v.clientWidth,H=v.clientHeight;if(!W)return;const m=S.m,G=pdays(m),n=G.length,ix=t=>G.indexOf(t.d),cum=k=>{const q=pdays(k),a=Array(q.length).fill(0);for(const t of txs(k))if(t.t==='u')a[q.indexOf(t.d)]+=t.a;let s=0;return a.map(x=>s+=x)};
+ const cm=per(today());let c=cum(m),p=cum(mAdd(m,-1));if(m===cm)c=c.slice(0,Math.max(G.indexOf(today())+1,...txs(m).map(t=>ix(t)+1)));
  const B=cats().reduce((s,x)=>s+(x.k==='u'&&!x.x?x.b||0:0),0),mx=Math.max(c.at(-1)||0,p.at(-1),B,10000)*1.12,X=i=>8+(W-16)*i/(n-1),Y=a=>H-24-(H-46)*a/mx;
- geo={X,Y,c,n,W,H};const path=a=>a.slice(0,n).map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(x).toFixed(1)).join('');
- const T=(x,y,t,f,a)=>`<text x="${x}" y="${y}" fill="${f}" text-anchor="${a}" font-size="13" font-weight="500" stroke="#ffffff" stroke-opacity=".6" stroke-width="4" paint-order="stroke">${esc(t)}</text>`;let h='';const du=Array(n).fill(0),en=new Set();for(const t of txs(m)){const i=+t.d.slice(8)-1;if(t.t==='u')du[i]+=t.a;else if(t.t==='e')en.add(i)}const bw=Math.max(3,(W-16)/n*.6);
+ geo={X,Y,c,n,W,H,G};const path=a=>a.slice(0,n).map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(x).toFixed(1)).join('');
+ const T=(x,y,t,f,a)=>`<text x="${x}" y="${y}" fill="${f}" text-anchor="${a}" font-size="13" font-weight="500" stroke="#ffffff" stroke-opacity=".6" stroke-width="4" paint-order="stroke">${esc(t)}</text>`;let h='';const du=Array(n).fill(0),en=new Set();for(const t of txs(m)){const i=ix(t);if(t.t==='u')du[i]+=t.a;else if(t.t==='e')en.add(i)}const bw=Math.max(3,(W-16)/n*.6);
  h+=du.map((a,i)=>a?`<rect x="${(X(i)-bw/2).toFixed(1)}" y="${Y(a).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H-24-Y(a)).toFixed(1)}" rx="1.5" fill="#0a72c4" opacity=".55"/>`:'').join('');
- h+=`<path d="M8 ${H-24}H${W-8}" stroke="#c5cad1"/>`+T(8,H-6,'1','#454d59','start')+T(X(14),H-6,'15','#454d59','middle')+T(W-8,H-6,n,'#454d59','end');
+ h+=`<path d="M8 ${H-24}H${W-8}" stroke="#c5cad1"/>`+T(8,H-6,+G[0].slice(8),'#454d59','start')+T(X(14),H-6,+G[14].slice(8),'#454d59','middle')+T(W-8,H-6,+G[n-1].slice(8),'#454d59','end');
  if(B)h+=`<path d="M8 ${Y(B)}H${W-8}" stroke="#14161a" stroke-dasharray="4 5"/>`+T(8,Y(B)-7,'Budget '+E0(B),'#14161a','start');
  let py=p.at(-1)?Y(p[Math.min(n,p.length)-1])-8:null;
  if(p.at(-1))h+=`<path d="${path(p)}" fill="none" stroke="#7d8794" stroke-width="2"/>`;
@@ -287,12 +293,12 @@ let geo=null;const chart=()=>{const v=$('ch'),W=v.clientWidth,H=v.clientHeight;i
  v.innerHTML=h+'<g id="cur"></g>';$('chh').hidden=!txs(m).length;showDay()};
 /* giorno scelto sul grafico */
 const showDay=()=>{if(S.dm!==S.m)S.d=0;const d=S.d,g=$('cur');$('day').hidden=!d;if(!g||!geo)return;if(!d){g.innerHTML='';return}
- const{X,Y,c,n,W,H}=geo,x=X(d-1),k=S.m+'-'+p2(d),l=txs(S.m).filter(t=>t.d===k).sort((a,b)=>b.a-a.a),u=sum(l,'u'),e=sum(l,'e'),tx=Math.min(Math.max(x,14),W-14);
- g.innerHTML=`<path d="M${x} 6V${H-24}" stroke="#14161a" stroke-width="1.5"/>${d<=c.length?`<circle cx="${x}" cy="${Y(c[d-1])}" r="6" fill="#fff" stroke="#0a72c4" stroke-width="3"/>`:''}<rect x="${tx-14}" y="${H-21}" width="28" height="20" rx="5" fill="#14161a"/><text x="${tx}" y="${H-6}" fill="#fff" text-anchor="middle" font-size="13" font-weight="700">${d}</text>`;
+ const{X,Y,c,n,W,H,G}=geo,x=X(d-1),k=G[d-1],l=txs(S.m).filter(t=>t.d===k).sort((a,b)=>b.a-a.a),u=sum(l,'u'),e=sum(l,'e'),tx=Math.min(Math.max(x,14),W-14);
+ g.innerHTML=`<path d="M${x} 6V${H-24}" stroke="#14161a" stroke-width="1.5"/>${d<=c.length?`<circle cx="${x}" cy="${Y(c[d-1])}" r="6" fill="#fff" stroke="#0a72c4" stroke-width="3"/>`:''}<rect x="${tx-14}" y="${H-21}" width="28" height="20" rx="5" fill="#14161a"/><text x="${tx}" y="${H-6}" fill="#fff" text-anchor="middle" font-size="13" font-weight="700">${+k.slice(8)}</text>`;
  const w=fmt(k,{weekday:'long',day:'numeric',month:'long'});$('dn').textContent=w[0].toUpperCase()+w.slice(1);
  $('ds').textContent=[u&&'Uscite '+E(u),e&&'Entrate '+E(e)].filter(Boolean).join(', ')||(l.length?'Solo giroconti':'Nessun movimento in questo giorno');
  $('dl').innerHTML=l.map(t=>line(t)).join('');const has=dayset();$('dp').disabled=!has.some(q=>q<d);$('dx').disabled=!has.some(q=>q>d)};
-const dayset=()=>[...new Set(txs(S.m).map(t=>+t.d.slice(8)))].sort((a,b)=>a-b);
+const dayset=()=>[...new Set(txs(S.m).map(t=>geo.G.indexOf(t.d)+1))].sort((a,b)=>a-b);
 const pick=d=>{if(d===S.d&&S.dm===S.m)return;S.d=d;S.dm=S.m;showDay()};
 const line=(t,extra)=>`<button class="item" data-tx="${esc(t.id)}" data-m="${esc(t.d.slice(0,7))}"><span class="g"><b>${esc(t.n||cn(t.c))}</b><span class="sm soft">${esc(cn(t.c))}${extra||''}</span></span><strong>${t.t==='e'?'+':t.t==='u'?'−':''}${E(t.a)}</strong></button>`;
 const subLine=s=>{const g=gap(today(),s.next);return g<0?`<span class="red">scaduta il ${dName(s.next)}</span>`:g===0?'<span class="red">oggi</span>':g===1?'domani':dName(s.next)};
@@ -301,9 +307,13 @@ const subsL=()=>Object.entries(S.subs).map(([id,s])=>({id,...vivo(s)})).filter(s
 const NEW=['rata_auto','gpl','benzina','prestito','regalo','regalo_e'];let skip=false;try{skip=localStorage.getItem('fin-ui:recat2')==='1'}catch{}
 const recat=()=>{const act=new Set(cats().filter(c=>!c.x).map(c=>c.id));return all().flatMap(t=>{if(!t.s||!['altro','trasporti','altre','prestito'].includes(t.c))return[];const c=(t.t==='e'?RIN:RULES).find(x=>x[1].test((t.n||'').toLowerCase()))?.[0];return c!==t.c&&NEW.includes(c)&&act.has(c)?[{t,c}]:[]})};
 /* conto: saldo scritto dall'utente piu i movimenti arrivati dopo */
-const conto=()=>{const c=S.cfg.conto;if(!c)return null;const t=today();let b=c.a;for(const x of all()){if(c.got&&x.t==='e'&&x.c==='stipendio'&&Math.abs(gap(x.d,c.got))<=4)continue;if(!((x.d>c.d&&x.d<=t)||(x.d===c.d&&!x.s&&(x.ts||0)>c.ts)))continue;const v=x.t==='g'?x.z:x.t;b+=v==='e'?x.a:v==='u'?-x.a:0}return b};
+const segno=x=>{const k=x.t==='g'?x.z:x.t;return k==='e'?x.a:k==='u'?-x.a:0};
+const avanti=(c,e)=>{let b=c.a;for(const x of all()){if(c.got&&x.t==='e'&&x.c==='stipendio'&&Math.abs(gap(x.d,c.got))<=4)continue;if((x.d>c.d&&x.d<=e)||(x.d===c.d&&!x.s&&(x.ts||0)>c.ts))b+=segno(x)}return b};
+const conto=()=>S.cfg.conto?avanti(S.cfg.conto,today()):null;
+/* saldo a fine giornata "e": dal saldo scritto prima di allora, o all'indietro se e di pochi giorni precedente al primo. Altrimenti null: non si inventa */
+const contoAl=e=>{const c=S.cfg.conto;if(!c)return null;const h=[...(c.h||[]),c],p=h.filter(x=>x.d<=e).at(-1);if(p)return avanti(p,e);const f=h[0];if(gap(e,f.d)>5)return null;const A=all();if(f.got&&f.got>e&&f.got<=f.d&&!A.some(x=>x.t==='e'&&x.c==='stipendio'&&Math.abs(gap(x.d,f.got))<=4))return null;return avanti(f,f.d)-A.reduce((s,x)=>s+(x.d>e&&x.d<=f.d?segno(x):0),0)};
 /* saldo giorno per giorno, dal primo movimento degli ultimi 30 giorni. Con meno di 4 giorni di movimenti la linea sarebbe piatta: null, e si vedono onde decorative */
-const linea=()=>{const t=today(),A=all(),v=x=>{const k=x.t==='g'?x.z:x.t;return k==='e'?x.a:k==='u'?-x.a:0},now=conto(),g=[];for(let i=30;i>=0;i--){const q=new Date();q.setDate(q.getDate()-i);g.push(iso(q))}
+const linea=()=>{const t=today(),A=all(),v=segno,now=conto(),g=[];for(let i=30;i>=0;i--){const q=new Date();q.setDate(q.getDate()-i);g.push(iso(q))}
  const mv=new Set(A.filter(x=>x.d>g[0]&&x.d<=t&&v(x)).map(x=>x.d));if(mv.size<4)return null;const k=g.findIndex(d=>mv.has(d));return g.slice(k-1).map(d=>now-A.reduce((s,x)=>s+(x.d>d&&x.d<=t?v(x):0),0))};
 const payDay=()=>{const g=+(S.cfg.conto?.g||0),t=today(),at=m=>m+'-'+p2(g?Math.min(g,days(m)):days(m)),st=all().filter(x=>x.t==='e'&&x.c==='stipendio'&&x.d<=t),got=p=>st.some(x=>gap(x.d,p)<=4&&gap(x.d,p)>=-4);let m=t.slice(0,7);const inc=S.cfg.conto?.got||'';while(at(m)<t||at(m)<=inc||got(at(m)))m=mAdd(m,1);return{next:at(m),prev:at(mAdd(m,-1))}};
 /* pagamenti non ancora usciti dal conto, fino al giorno prima di "to" */
@@ -331,7 +341,7 @@ const R={
 home(){const c=S.cfg.conto,t=today(),pd=payDay(),due=dueTo(pd.next),D=due.reduce((s,x)=>s+x.a,0);
  if(!S.ready)$('hh').innerHTML='<div class="blu onda solo"><p>Carico i tuoi dati…</p></div>';
  else if(!c)$('hh').innerHTML='<div class="blu onda solo"><div class="hs">Sul conto</div><div class="hn" style="margin:4px 0 8px">Quanto hai adesso?</div><p>Scrivi il saldo una volta: l\'app lo aggiorna con i movimenti, toglie i pagamenti in arrivo e ti dice quanto puoi spendere fino allo stipendio.</p><button class="wb" data-cfg="1" style="margin-top:14px">Scrivi il saldo</button></div>';
- else{const b=conto(),f=b-D,n=gap(t,pd.next),q=dName(pd.next),l=txs(t.slice(0,7)).filter(x=>x.d<=t),L0=linea(),L=L0||[0],lo=Math.min(...L),hi=Math.max(...L),X=i=>i/(L.length-1)*400,Y=v=>hi===lo?60:14+(hi-v)/(hi-lo)*82,P=L.map((v,i)=>{const x=X(i).toFixed(1),y=Y(v).toFixed(1);if(!i)return`M${x} ${y}`;const m=((X(i)+X(i-1))/2).toFixed(1);return`C${m} ${Y(L[i-1]).toFixed(1)} ${m} ${y} ${x} ${y}`}).join('');
+ else{const b=conto(),f=b-D,n=gap(t,pd.next),q=dName(pd.next),l=txs(per(t)).filter(x=>x.d<=t),L0=linea(),L=L0||[0],lo=Math.min(...L),hi=Math.max(...L),X=i=>i/(L.length-1)*400,Y=v=>hi===lo?60:14+(hi-v)/(hi-lo)*82,P=L.map((v,i)=>{const x=X(i).toFixed(1),y=Y(v).toFixed(1);if(!i)return`M${x} ${y}`;const m=((X(i)+X(i-1))/2).toFixed(1);return`C${m} ${Y(L[i-1]).toFixed(1)} ${m} ${y} ${x} ${y}`}).join('');
   $('hh').innerHTML=`<div class="blu onda"><svg viewBox="0 0 400 170" preserveAspectRatio="none" aria-hidden="true">${L0?`<path d="${P}V170H0z" fill="#fff" opacity=".14"/><path d="${P}" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`:'<path d="M0 62C70 20 130 30 200 58S330 96 400 44V170H0z" fill="#fff" opacity=".1"/><path d="M0 92C80 118 140 62 220 72S340 112 400 78V170H0z" fill="#fff" opacity=".13"/>'}</svg><div class="row"><span class="hs">Sul conto</span><button class="wc" data-cfg="1">Correggi saldo</button></div><div class="hrow"><div class="hb">${M$(b)}</div><button id="eye" aria-pressed="${hid}" aria-label="${hid?'Mostra il totale':'Nascondi il totale'}">${EYE(hid)}</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><span class="chip">↓ ${E0(sum(l,'e'))} entrate</span><span class="chip">↑ ${E0(sum(l,'u'))} uscite</span></div></div>
   <div class="hc gl"><div class="row"><div><div class="hs">${f<0&&!hid?'Ti mancano fino al ':'Puoi spendere fino al '}${q}</div><div class="imp hf ${f<0&&!hid?'red':''}">${M$(Math.abs(f))}</div></div>${(f>=0||hid)&&n>1?`<div style="text-align:right;flex:none"><div class="hn verde">${M$(Math.floor(f/n))}</div><div class="hs">al giorno</div></div>`:''}</div><p class="hs" style="margin-top:6px">${n===0?'Stipendio previsto oggi':n===1?'Stipendio domani':'Stipendio tra '+n+' giorni'}${D?', '+E(D)+' in arrivo già tolti':''}</p></div>`}
  const mon=new Date(),w0=mon.getDay();mon.setDate(mon.getDate()-(w0+6)%7);const wd=[...Array(7)].map((_,i)=>{const x=new Date(mon);x.setDate(mon.getDate()+i);return iso(x)}),A=all(),v=wd.map(d=>A.reduce((s,x)=>s+(x.t==='u'&&x.d===d?x.a:0),0)),M=Math.max(1,...v);
@@ -363,10 +373,10 @@ prestiti(){const l=loansL(),on=l.filter(x=>x.p.next),now=on.filter(x=>x.from<=to
  const ms=E(Math.round(m)),nt=op?(op===1?'1 senza data di fine':op+' senza data di fine')+(ch.length?', non compresi nel totale. ':'.'):'';
  $('ltot').innerHTML=ch.length?`<div class="row"><span>Restano da pagare</span><strong class="imp">${E(left)}</strong></div><p class="sm soft">${now.length?ms+' al mese di rate in corso. ':''}${op===1?nt.replace('compresi','compreso'):nt}${op?(ch.length===1?'L\'altro finisce':'Gli altri finiscono'):'Finisci di pagare'} il ${dName(end)}.</p>`:on.length?`<div class="row"><span>Rate al mese</span><strong class="imp">${E(Math.round(on.reduce((s,x)=>s+x.a/(+x.f||1),0)))}</strong></div><p class="sm soft">${nt} Se la aggiungi, vedi anche quanto resta da pagare.</p>`:l.length?'<p>Hai finito di pagare tutto.</p>':'<p>Aggiungi un prestito o un finanziamento con la rata e il periodo, dal primo all\'ultimo pagamento. Qui vedrai quante rate mancano e quanto resta da pagare.</p>';
  $('loans').innerHTML=l.map(x=>{const p=x.p,tot=p.n*x.a,st=x.from>today();return`<div class="panel"><div class="row">${pico(x,1)}<h3 class="g">${esc(x.n)}</h3><button class="q" data-loan="${esc(x.id)}">Modifica</button></div><div class="imp">${E(x.a)}</div><p class="soft">${(FREQ[x.f]||FREQ[1]).toLowerCase()}, dal ${yName(x.from)}${x.to?' al '+yName(x.to):', senza data di fine'}</p>${x.to?`<div class="bar"><i style="width:${p.n?p.k/p.n*100:0}%"></i></div>`:''}<p style="margin-top:10px">${!x.to?`${p.k?(p.k===1?'1 rata passata':p.k+' rate passate')+', '+E(p.k*x.a)+' in tutto.<br>':''}<span class="soft">${st?'Prima':'Prossima'} rata: ${dName(p.next)}</span>`:!p.next?`<b>Concluso.</b> ${p.n===1?'1 rata':p.n+' rate'}, ${E(tot)} in tutto.`:`${p.k===1?'1 rata passata':p.k+' rate passate'} su ${p.n}, ${p.n-p.k===1?'ne manca 1':'ne mancano '+(p.n-p.k)}.<br>Restano <b>${E(p.left)}</b> su ${E(tot)}.<br><span class="soft">${st?'Prima':'Prossima'} rata: ${dName(p.next)}</span>`}</p>${x.cap?`<p class="sm soft" style="margin-top:8px">${!x.to?`Finanziati ${E(x.cap)}`:tot>=x.cap?`Finanziati ${E(x.cap)}: interessi e costi ${E(tot-x.cap)}`:`Finanziati ${E(x.cap)}: le rate inserite coprono ${E(tot)}`}</p>`:''}</div>`}).join('')}};
-const draw=()=>{const l=txs(S.m),i=sum(l,'e'),u=sum(l,'u'),cm=today().slice(0,7),last=[cm,...Object.keys(S.mon)].sort().at(-1);
- $('mlabel').textContent=mName(S.m);$('next').disabled=S.m>=last;$('hero').hidden=S.v!=='mese';$('prev').parentNode.hidden=S.v==='obiettivi'||S.v==='scadenze'||S.v==='prestiti'||S.v==='home'||S.v==='impostazioni';$('top').hidden=$('prev').parentNode.hidden;
- if(S.ready){$('bal').textContent=E(i-u);$('in').textContent=E(i);$('out').textContent=E(u);
- const bc=cats().filter(c=>c.k==='u'&&!c.x&&c.b),B=bc.reduce((s,c)=>s+c.b,0),U=l.reduce((s,t)=>s+(t.t==='u'&&bc.some(c=>c.id===t.c)?t.a:0),0),r=days(S.m)-new Date().getDate()+1;
+const draw=()=>{const cm=per(today());if(!S.nav)S.m=cm;const l=txs(S.m),i=sum(l,'e'),u=sum(l,'u'),mx=all().reduce((a,x)=>x.d>a?x.d:a,''),last=mx&&per(mx)>cm?per(mx):cm,A0=pst(S.m),Z0=pend(S.m),cal=A0.endsWith('-01')&&Z0.slice(0,7)===S.m;
+ $('mlabel').innerHTML=mName(S.m)+(cal?'':`<span class="sm soft" style="display:block">${fmt(A0,{day:'numeric',month:'short'})} – ${fmt(Z0,{day:'numeric',month:'short'})}</span>`);$('next').disabled=S.m>=last;$('hero').hidden=S.v!=='mese';$('prev').parentNode.hidden=S.v==='obiettivi'||S.v==='scadenze'||S.v==='prestiti'||S.v==='home'||S.v==='impostazioni';$('top').hidden=$('prev').parentNode.hidden;
+ if(S.ready){const ora=S.m===cm,sb=ora?conto():S.m<cm?contoAl(Z0):null;$('ball').textContent=sb===null&&S.cfg.conto?'Entrate meno uscite':'Saldo del mese';$('bals').textContent=sb!==null?(ora?'sul conto oggi':'sul conto il '+dName(Z0)):S.cfg.conto&&S.m<cm?'Non conosco il saldo del conto di allora':'';if(sb===null)$('bal').textContent=E(i-u);else $('bal').innerHTML=M$(sb);$('in').textContent=E(i);$('out').textContent=E(u);
+ const bc=cats().filter(c=>c.k==='u'&&!c.x&&c.b),B=bc.reduce((s,c)=>s+c.b,0),U=l.reduce((s,t)=>s+(t.t==='u'&&bc.some(c=>c.id===t.c)?t.a:0),0),r=gap(today(),Z0)+1;
  $('hint').textContent=!B?'':B<U?`Hai superato il budget di ${E(U-B)}.`:S.m===cm?`Nel budget restano ${E(B-U)}, cioè ${E(Math.floor((B-U)/r))} al giorno.`:`Sotto il budget di ${E(B-U)}.`;}
  $('fab').hidden=false;for(const v in R)$('v-'+v).hidden=v!==S.v;for(const a of $('nav').children)a.toggleAttribute('aria-current',a.hash==='#'+S.v);
  if(S.v==='movimenti'){const s=$('s-c'),o='<option value="">Tutte le categorie</option>'+cats().filter(c=>c.x!==2).map(c=>`<option value="${esc(c.id)}">${esc(c.n)}</option>`).join('');if(s.dataset.o!==o){const x=s.value;s.innerHTML=o;s.dataset.o=o;s.value=x}}
@@ -389,7 +399,7 @@ const val=i=>$('f-'+i).value.trim(),money=i=>{const n=num(val(i));if(!n||n<0)thr
 const F={
 tx:{t:['Nuovo movimento','Modifica movimento'],get:id=>all().find(t=>t.id===id),
  html:o=>`<div class="seg" role="radiogroup" aria-label="Tipo">${[['u','Uscita'],['e','Entrata'],['g','Giroconto']].map(([k,n])=>`<label><input type="radio" name="k" id="f-k${k}" value="${k}"${(o.t||'u')===k?' checked':''}><span>${n}</span></label>`).join('')}</div>${I('a','Importo',cx(o.a),am)}${I('n','Descrizione',o.n,'placeholder="Facoltativa" maxlength="140"')}<div class="two"><label>Categoria<select id="f-c">${opt(o.t||'u',o.c)}</select></label>${I('d','Data',o.d||today(),'type="date"')}</div><label id="zl"${o.t==='g'?'':' hidden'}>Direzione<select id="f-z"><option value="u">Esce dal conto</option><option value="e"${o.z==='e'?' selected':''}>Entra nel conto</option></select></label>`,
- async save(o,id){const d=val('d');if(!/^\d{4}-\d\d-\d\d$/.test(d))throw'Scegli una data.';const t={...clean(o),t:document.querySelector('[name=k]:checked').value,a:money('a'),n:val('n'),c:val('c'),d,ts:o.ts||Date.now()};if(t.t==='g')t.z=val('z');else delete t.z;const n=id||uid();return async()=>{await putTx(d.slice(0,7),{[n]:t});if(id&&o.d.slice(0,7)!==d.slice(0,7))await putTx(o.d.slice(0,7),{[id]:null});S.m=d.slice(0,7);draw();toast('Movimento salvato')}},
+ async save(o,id){const d=val('d');if(!/^\d{4}-\d\d-\d\d$/.test(d))throw'Scegli una data.';const t={...clean(o),t:document.querySelector('[name=k]:checked').value,a:money('a'),n:val('n'),c:val('c'),d,ts:o.ts||Date.now()};if(t.t==='g')t.z=val('z');else delete t.z;const n=id||uid();return async()=>{await putTx(d.slice(0,7),{[n]:t});if(id&&o.d.slice(0,7)!==d.slice(0,7))await putTx(o.d.slice(0,7),{[id]:null});S.m=per(d);S.nav=1;draw();toast('Movimento salvato')}},
  async del(o,id){await putTx(o.d.slice(0,7),{[id]:null});toast('Movimento eliminato',()=>putTx(o.d.slice(0,7),{[id]:clean(o)}))}},
 cat:{t:['Nuova categoria di spesa','Budget e categoria'],get:id=>cats().find(c=>c.id===id),
  html:o=>I('n','Nome',o.n,'maxlength="40"')+I('b','Budget al mese',cx(o.b),am+' aria-describedby="err"')+'<p class="sm soft">Lascia vuoto il budget se non vuoi un limite.</p>',
@@ -416,7 +426,7 @@ F.loan={t:['Nuovo prestito o finanziamento','Modifica prestito'],get:id=>vivo(S.
  async del(o,id){const c={...o};await rm('loans',id);toast('Prestito eliminato',()=>put('loans',id,c))}};
 F.conto={t:['Saldo del conto','Saldo del conto'],get:()=>S.cfg.conto,
  html:o=>{const b=conto(),g=+(o.g||0);return I('a','Quanto hai adesso sul conto',b===null?'':(b/100).toFixed(2).replace('.',','),'placeholder="0,00"')+'<p class="sm soft">Scrivi il saldo che vedi ora nell\'app della banca. I movimenti già registrati fino a oggi sono considerati compresi. Se il conto è in rosso, metti il segno meno.</p>'+`<label>Quando arriva lo stipendio<select id="f-g"><option value="0">L'ultimo giorno del mese</option>${[...Array(30)].map((_,i)=>`<option value="${i+1}"${g===i+1?' selected':''}>Il ${i+1} del mese</option>`).join('')}</select></label>`+(gap(today(),payDay().next)<=5?'<label style="display:flex;gap:12px;align-items:center"><input type="checkbox" id="f-got"><span>Lo stipendio di questo mese è già arrivato ed è compreso nel saldo</span></label>':'')},
- async save(o){const a=val('a')?num(val('a')):null;if(a===null)throw'Scrivi il saldo, per esempio 1.250,00.';const g=+val('g'),got=$('f-got')?.checked?payDay().next:S.cfg.conto?.got||'';return async()=>{const old=S.cfg.conto&&{...S.cfg.conto};await put('cfg','conto',{a,g,got,d:today(),ts:Date.now()});toast('Saldo salvato',old?()=>put('cfg','conto',old):null)}}};
+ async save(o){const a=val('a')?num(val('a')):null;if(a===null)throw'Scrivi il saldo, per esempio 1.250,00.';const g=+val('g'),got=$('f-got')?.checked?payDay().next:S.cfg.conto?.got||'';return async()=>{const old=S.cfg.conto&&{...S.cfg.conto};const h=[...(old?.h||[])];if(old&&old.d<today()){const{h:_,...x}=old;h.push(x)}await put('cfg','conto',{a,g,got,d:today(),ts:Date.now(),...(h.length?{h:h.slice(-60)}:{})});toast('Saldo salvato',old?()=>put('cfg','conto',old):null)}}};
 const loanHint=()=>{if(!$('lp'))return;const a=num(val('a')),from=val('from'),to=val('to');$('lp').textContent=a>0&&ISO.test(from)&&!to?E(a)+' '+FREQ[val('f')].toLowerCase()+', senza data di fine. Puoi aggiungerla quando la conosci.':a>0&&ISO.test(from)&&ISO.test(to)?to<from?'La data "Al" viene prima della data "Dal".':(p=>`${p.n===1?'1 rata':p.n+' rate'}, l'ultima il ${dName(p.last)}. Totale ${E(p.n*a)}.`)(plan({from,to,f:+val('f'),a})):'Scrivi rata e periodo per vedere il totale.'};
 let cur=null;
 const vals=()=>Object.fromEntries([...$('ff').querySelectorAll('input,select')].map(e=>[e.id,e.type==='radio'?e.checked:e.value]));
@@ -490,7 +500,7 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('ierr').te
 $('mcols').onchange=e=>{const k=e.target.id.slice(2);P.m[k]=e.target.value===''?'':+e.target.value;if(k==='a'&&P.m.a!=='')P.m.u=P.m.e='';if((k==='u'||k==='e')&&P.m[k]!=='')P.m.a='';mapUI();build()};
 $('inv').onchange=build;$('more').onclick=()=>{P.n+=200;show()};$('icancel').onclick=()=>$('idlg').close();
 $('irows').onchange=e=>{const x=P.out[e.target.dataset.i];if(e.target.type==='checkbox')x.on=e.target.checked;else{x.c=e.target.value;x.t=x.c==='giro'?'g':x.dir}isum()};
-$('ifrm').onsubmit=async e=>{e.preventDefault();const b=uid(),l=P.out.filter(x=>x.on).map((x,i)=>[b+i.toString(36),x.d,{t:x.t,a:x.a,n:x.n,o:x.n,c:x.c,d:x.d,s:b,ts:Date.now(),...(x.t==='g'?{z:x.dir}:{})}]);if(!l.length)return;$('iok').disabled=true;$('iok').textContent='Salvo…';try{await putMany(l);$('idlg').close();S.m=l.map(x=>x[1]).sort().at(-1).slice(0,7);draw();toast(l.length===1?'1 movimento importato':l.length+' movimenti importati',()=>putMany(l.map(x=>[x[0],x[1],null])))}catch{$('ierr').textContent='Importazione interrotta. Riprova: scegli di nuovo il file e salto quello che è già salvato.';isum()}};
+$('ifrm').onsubmit=async e=>{e.preventDefault();const b=uid(),l=P.out.filter(x=>x.on).map((x,i)=>[b+i.toString(36),x.d,{t:x.t,a:x.a,n:x.n,o:x.n,c:x.c,d:x.d,s:b,ts:Date.now(),...(x.t==='g'?{z:x.dir}:{})}]);if(!l.length)return;$('iok').disabled=true;$('iok').textContent='Salvo…';try{await putMany(l);$('idlg').close();S.m=per(l.map(x=>x[1]).sort().at(-1));S.nav=1;draw();toast(l.length===1?'1 movimento importato':l.length+' movimenti importati',()=>putMany(l.map(x=>[x[0],x[1],null])))}catch{$('ierr').textContent='Importazione interrotta. Riprova: scegli di nuovo il file e salto quello che è già salvato.';isum()}};
 const imp=()=>{if(!guard())return;$('ifrm').reset();$('imap').hidden=true;$('ierr').textContent='';$('iok').disabled=true;$('iok').textContent='Importa';$('idlg').showModal()};
 
 /* esportazione */
@@ -578,7 +588,7 @@ $('sf').onsubmit=async e=>{e.preventDefault();syErr();const go=$('sy-go');if(go.
 
 /* comandi */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(b.id==='eye'){hid=!hid;try{localStorage.setItem('fin-ui:occhio',hid?'1':'0')}catch{}R.home();$('eye')?.focus({preventScroll:true})}else if(b.id==='hx'){S.hx=!S.hx;R.home();$('hx')?.focus({preventScroll:true})}else if(d.do==='imp')imp();else if(d.do)open(d.do);else if(d.go)location.hash=d.go;else if(d.tx)open('tx',d.tx);else if(d.delc)open('delcat',d.delc);else if(d.cat)open('cat',d.cat);else if(d.goal)open('goal',d.goal);else if(d.sub)open('sub',d.sub);else if(d.loan)open('loan',d.loan);else if(d.cfg)open('conto',S.cfg.conto?'conto':'');else if(d.add)open('move','+'+d.add);else if(d.take)open('move','-'+d.take);else if(d.pay)pay(d.pay)});
-$('prev').onclick=()=>{S.m=mAdd(S.m,-1);draw()};$('next').onclick=()=>{S.m=mAdd(S.m,1);draw()};
+$('prev').onclick=()=>{S.nav=1;S.m=mAdd(S.m,-1);draw()};$('next').onclick=()=>{S.nav=1;S.m=mAdd(S.m,1);draw()};
 {const v=$('ch'),at=e=>{if(!geo)return;const b=v.getBoundingClientRect(),i=Math.round((e.clientX-b.left-8)/(geo.W-16)*(geo.n-1));pick(Math.min(geo.n,Math.max(1,i+1)))};let st=null,mv=false;
 v.addEventListener('pointerdown',e=>{if(e.button)return;st={x:e.clientX,y:e.clientY};mv=false;try{v.setPointerCapture(e.pointerId)}catch{}});
 v.addEventListener('pointermove',e=>{if(!st)return;if(!mv){const x=Math.abs(e.clientX-st.x);if(x<6||x<Math.abs(e.clientY-st.y))return;mv=true}at(e)});
@@ -588,7 +598,7 @@ $('dp').onclick=()=>pick(dayset().filter(d=>d<S.d).at(-1)||S.d);$('dx').onclick=
 $('s-q').oninput=$('s-c').onchange=()=>R.movimenti();
 const route=()=>{const v=location.hash.slice(1);S.v=v in R?v:'home';draw();scrollTo(0,0)};addEventListener('hashchange',route);
 
-const boot=async d=>{if(d?.m)S.m=d.m;route();const wait=setTimeout(()=>note('I dati ci mettono più del solito ad arrivare. Resto in attesa.'),10000);
+const boot=async d=>{if(d?.m){S.m=d.m;S.nav=1}route();const wait=setTimeout(()=>note('I dati ci mettono più del solito ad arrivare. Resto in attesa.'),10000);
  const no=t=>{clearTimeout(wait);note(t);$('hint').textContent=''};
  try{const[db,us]=await Promise.all([claude.use('db'),claude.use('user')]);claude.use('downloads').then(x=>{dl=x;$('exp').hidden=!x}).catch(()=>{});const id=await us?.id();if(!db||!id)return no('Non posso aprire i tuoi dati qui. Accedi a Claude e riapri la pagina.');
  S.root=db.doc('data/users/'+id+'/app');const got=new Set();let pend=d?.f;
