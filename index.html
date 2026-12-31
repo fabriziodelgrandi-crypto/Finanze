@@ -50,7 +50,7 @@ input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--b
 nav{position:fixed;z-index:8;top:0;bottom:0;left:0;background:var(--panel);border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:6px;overflow-y:auto;overscroll-behavior:contain;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))}
 nav a{flex:none;min-height:50px;display:grid;align-items:center;padding:6px 16px;color:var(--soft);text-decoration:none;font:500 var(--t3) var(--ff);border-radius:8px}
 nav a[aria-current]{background:var(--btn);color:#fff}
-#bar{display:none}#shade{position:fixed;z-index:7;inset:0;background:#0006}
+nav .ing{display:flex;gap:8px;justify-content:flex-start;padding-right:6px}.ing svg{flex:none;width:20px;height:20px}#bar{display:none}#shade{position:fixed;z-index:7;inset:0;background:#0006}
 /* iPhone, anche in orizzontale: menu ad hamburger */
 @media(max-width:699px),(max-height:499px){
 #bar{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:6;background:var(--bg);color:var(--ink);font:700 var(--t3) var(--ff);padding:calc(4px + env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-left,0px)) 4px}
@@ -104,9 +104,6 @@ main{padding-block:20px}section{display:grid;gap:16px}
  <div class="cols" style="gap:10px"><input id="s-q" type="search" placeholder="Cerca in tutti i mesi" aria-label="Cerca"><select id="s-c" aria-label="Categoria"></select></div>
  <div id="recat" class="panel" hidden><h2>Nuove categorie</h2><p id="rct" style="margin:6px 0 12px"></p><div class="row" style="justify-content:flex-start"><button class="p" id="rcy">Sposta</button><button id="rcn" style="background:var(--bg)">Lascia così</button></div></div>
  <div id="txs"></div>
- <div class="panel" id="sy-p"><h2>Sincronizzazione</h2>
-  <div id="sy-off"><p class="soft" style="margin:6px 0 12px">Tieni uguali iPhone e iPad. I dati vengono cifrati qui, prima di partire, e salvati nel tuo spazio privato su GitHub.</p><button class="p" id="sy-open">Collega questo dispositivo</button></div>
-  <div id="sy-on" hidden><p id="sy-st" class="soft" role="status" style="margin:6px 0 12px"></p><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="p" id="sy-now">Sincronizza ora</button><button class="p" id="sy-copy">Collega l'altro dispositivo</button><button class="q red" id="sy-stop">Scollega</button></div><p class="sm soft" style="margin-top:10px">"Collega l'altro dispositivo" copia un codice con la chiave: incollalo solo nella tua app, mai in chat o in un messaggio.</p></div></div>
  <div class="panel"><h2>Copia di sicurezza</h2><p id="sy-no" class="soft" style="margin:6px 0 12px">I dati sono solo su questo dispositivo. Salva ogni tanto una copia su iCloud Drive.</p><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="p" id="bk">Salva copia</button><button class="p" id="rs">Ripristina</button><input type="file" id="rf" accept=".json,application/json" hidden></div></div>
 </section>
 
@@ -129,11 +126,18 @@ main{padding-block:20px}section{display:grid;gap:16px}
  <div class="row" style="flex-wrap:wrap"><h2>Prestiti e Finanziamenti</h2><button class="p" data-do="loan">Nuovo prestito</button></div>
  <div class="panel" id="ltot"></div><div class="cols" id="loans"></div>
 </section>
+
+<section id="v-impostazioni" hidden>
+ <h2>Impostazioni</h2>
+ <div class="panel" id="sy-p"><h3>Sincronizzazione</h3>
+  <div id="sy-off"><p class="soft" style="margin:6px 0 12px">Tieni uguali iPhone e iPad. I dati vengono cifrati qui, prima di partire, e salvati nel tuo spazio privato su GitHub.</p><button class="p" id="sy-open">Collega questo dispositivo</button></div>
+  <div id="sy-on" hidden><p id="sy-st" class="soft" role="status" style="margin:6px 0 12px"></p><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="p" id="sy-now">Sincronizza ora</button><button class="p" id="sy-copy">Collega l'altro dispositivo</button><button class="q red" id="sy-stop">Scollega</button></div><p class="sm soft" style="margin-top:10px">"Collega l'altro dispositivo" copia un codice con la chiave: incollalo solo nella tua app, mai in chat o in un messaggio.</p></div></div>
+</section>
 </main>
 
 <button id="fab" class="p" data-do="tx">+ Movimento</button>
 <div id="shade" hidden></div>
-<nav id="nav" aria-label="Sezioni"><a href="#home">Home</a><a href="#mese">Mese</a><a href="#movimenti">Movimenti</a><a href="#obiettivi">Obiettivi</a><a href="#scadenze">Abbonamenti</a><a href="#prestiti">Prestiti e Finanziamenti</a><a href="#budget">Budget</a></nav>
+<nav id="nav" aria-label="Sezioni"><a href="#home">Home</a><a href="#mese">Mese</a><a href="#movimenti">Movimenti</a><a href="#obiettivi">Obiettivi</a><a href="#scadenze">Abbonamenti</a><a href="#prestiti">Prestiti e Finanziamenti</a><a href="#budget">Budget</a><a href="#impostazioni" class="ing"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M10.40 5.08L10.54 2.21L13.46 2.21L13.60 5.08L15.76 5.98L17.89 4.04L19.96 6.11L18.02 8.24L18.92 10.40L21.79 10.54L21.79 13.46L18.92 13.60L18.02 15.76L19.96 17.89L17.89 19.96L15.76 18.02L13.60 18.92L13.46 21.79L10.54 21.79L10.40 18.92L8.24 18.02L6.11 19.96L4.04 17.89L5.98 15.76L5.08 13.60L2.21 13.46L2.21 10.54L5.08 10.40L5.98 8.24L4.04 6.11L6.11 4.04L8.24 5.98Z"/><circle cx="12" cy="12" r="3.1"/></svg><span>Impostazioni</span></a></nav>
 <div id="toast" role="status" hidden><span class="g" id="tt"></span><button id="tu">Annulla</button></div>
 
 <style>
@@ -347,7 +351,7 @@ prestiti(){const l=loansL(),on=l.filter(x=>x.p.next),now=on.filter(x=>x.from<=to
  $('ltot').innerHTML=ch.length?`<div class="row"><span>Restano da pagare</span><strong class="imp">${E(left)}</strong></div><p class="sm soft">${now.length?ms+' al mese di rate in corso. ':''}${op===1?nt.replace('compresi','compreso'):nt}${op?(ch.length===1?'L\'altro finisce':'Gli altri finiscono'):'Finisci di pagare'} il ${dName(end)}.</p>`:on.length?`<div class="row"><span>Rate al mese</span><strong class="imp">${E(Math.round(on.reduce((s,x)=>s+x.a/(+x.f||1),0)))}</strong></div><p class="sm soft">${nt} Se la aggiungi, vedi anche quanto resta da pagare.</p>`:l.length?'<p>Hai finito di pagare tutto.</p>':'<p>Aggiungi un prestito o un finanziamento con la rata e il periodo, dal primo all\'ultimo pagamento. Qui vedrai quante rate mancano e quanto resta da pagare.</p>';
  $('loans').innerHTML=l.map(x=>{const p=x.p,tot=p.n*x.a,st=x.from>today();return`<div class="panel"><div class="row"><h3>${esc(x.n)}</h3><button class="q" data-loan="${esc(x.id)}">Modifica</button></div><div class="imp">${E(x.a)}</div><p class="soft">${(FREQ[x.f]||FREQ[1]).toLowerCase()}, dal ${yName(x.from)}${x.to?' al '+yName(x.to):', senza data di fine'}</p>${x.to?`<div class="bar"><i style="width:${p.n?p.k/p.n*100:0}%"></i></div>`:''}<p style="margin-top:10px">${!x.to?`${p.k?(p.k===1?'1 rata passata':p.k+' rate passate')+', '+E(p.k*x.a)+' in tutto.<br>':''}<span class="soft">${st?'Prima':'Prossima'} rata: ${dName(p.next)}</span>`:!p.next?`<b>Concluso.</b> ${p.n===1?'1 rata':p.n+' rate'}, ${E(tot)} in tutto.`:`${p.k===1?'1 rata passata':p.k+' rate passate'} su ${p.n}, ${p.n-p.k===1?'ne manca 1':'ne mancano '+(p.n-p.k)}.<br>Restano <b>${E(p.left)}</b> su ${E(tot)}.<br><span class="soft">${st?'Prima':'Prossima'} rata: ${dName(p.next)}</span>`}</p>${x.cap?`<p class="sm soft" style="margin-top:8px">${!x.to?`Finanziati ${E(x.cap)}`:tot>=x.cap?`Finanziati ${E(x.cap)}: interessi e costi ${E(tot-x.cap)}`:`Finanziati ${E(x.cap)}: le rate inserite coprono ${E(tot)}`}</p>`:''}</div>`}).join('')}};
 const draw=()=>{const l=txs(S.m),i=sum(l,'e'),u=sum(l,'u'),cm=today().slice(0,7),last=[cm,...Object.keys(S.mon)].sort().at(-1);
- $('mlabel').textContent=mName(S.m);$('next').disabled=S.m>=last;$('hero').hidden=S.v!=='mese';$('prev').parentNode.hidden=S.v==='obiettivi'||S.v==='scadenze'||S.v==='prestiti'||S.v==='home';$('top').hidden=$('prev').parentNode.hidden;
+ $('mlabel').textContent=mName(S.m);$('next').disabled=S.m>=last;$('hero').hidden=S.v!=='mese';$('prev').parentNode.hidden=S.v==='obiettivi'||S.v==='scadenze'||S.v==='prestiti'||S.v==='home'||S.v==='impostazioni';$('top').hidden=$('prev').parentNode.hidden;
  if(S.ready){$('bal').textContent=E(i-u);$('in').textContent=E(i);$('out').textContent=E(u);
  const bc=cats().filter(c=>c.k==='u'&&!c.x&&c.b),B=bc.reduce((s,c)=>s+c.b,0),U=l.reduce((s,t)=>s+(t.t==='u'&&bc.some(c=>c.id===t.c)?t.a:0),0),r=days(S.m)-new Date().getDate()+1;
  $('hint').textContent=!B?'':B<U?`Hai superato il budget di ${E(U-B)}.`:S.m===cm?`Nel budget restano ${E(B-U)}, cioè ${E(Math.floor((B-U)/r))} al giorno.`:`Sotto il budget di ${E(B-U)}.`;}
@@ -497,6 +501,7 @@ $('rf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)ret
 /* ---- sincronizzazione cifrata tra dispositivi, tramite un repository GitHub privato ----
    I dati sono divisi in unita (un movimento, un abbonamento, un versamento...), ognuna con l'ora dell'ultima modifica.
    Vince la modifica piu recente; le eliminazioni restano segnate. Online va solo un file cifrato (AES-GCM, chiave PBKDF2). */
+R.impostazioni=()=>{};
 const SY={c:null,key:null,busy:false,again:false,st:'off',msg:'',last:0,t:0};
 const PRE='data/users/io/app/',ls={g:k=>{try{return JSON.parse(localStorage.getItem('fin-sync:'+k))}catch{return null}},s:(k,v)=>localStorage.setItem('fin-sync:'+k,JSON.stringify(v)),d:k=>localStorage.removeItem('fin-sync:'+k)};
 const units=()=>{const o={},d=store.dump();for(const k in d){if(!k.startsWith(PRE))continue;const p=k.slice(PRE.length),v=d[k];if(p.startsWith('months/')){for(const i in v.tx||{})if(v.tx[i])o[p+'#'+i]=v.tx[i]}else if(p.startsWith('goals/')){const{log,...r}=v;o[p]=r;for(const i in log||{})if(log[i])o[p+'#'+i]=log[i]}else o[p]=v}return o};
@@ -541,7 +546,7 @@ const syUI=()=>{const on=!!SY.c;$('cloud').hidden=!on;$('cloud').dataset.s=SY.st
  $('sy-no').textContent=on?'I dati sono su questo dispositivo e, cifrati, nel tuo spazio privato. Una copia ogni tanto resta utile.':'I dati sono solo su questo dispositivo. Salva ogni tanto una copia su iCloud Drive.'};
 const syErr=t=>$('sy-e').textContent=t||'';let syTmp=null;
 const syOpen=()=>{syTmp=null;$('sf').reset();syErr();const o=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'';$('sy-r').value=(o?o+'/':'')+'finanze-dati';$('sy-1').hidden=false;$('sy-2').hidden=true;$('sy-go').textContent='Continua';$('sy-go').disabled=false;$('sdlg').showModal()};
-$('sy-open').onclick=syOpen;$('sy-x').onclick=()=>$('sdlg').close();$('sy-now').onclick=()=>syncNow();$('cloud').onclick=()=>{location.hash='movimenti';setTimeout(()=>$('sy-p').scrollIntoView({block:'center'}),150);syncNow()};
+$('sy-open').onclick=syOpen;$('sy-x').onclick=()=>$('sdlg').close();$('sy-now').onclick=()=>syncNow();$('cloud').onclick=()=>{location.hash='impostazioni';syncNow()};
 $('sy-copy').onclick=async()=>{try{await navigator.clipboard.writeText('finanze:'+btoa(JSON.stringify([SY.c.repo,SY.c.token])));toast('Codice copiato: incollalo sull\'altro dispositivo entro un paio di minuti')}catch{toast('Non riesco a copiare il codice.')}};
 $('sy-stop').onclick=()=>{const b=$('sy-stop');if(b.dataset.ok){delete b.dataset.ok;b.textContent='Scollega';SY.c=null;SY.key=null;clearTimeout(SY.t);for(const k of['c','meta','last'])ls.d(k);idb('readwrite',s=>s.delete('key')).catch(()=>{});setSt('off');toast('Scollegato. I dati restano su questo dispositivo.')}else{b.dataset.ok=1;b.textContent='Tocca ancora per scollegare';setTimeout(()=>{if(b.dataset.ok){delete b.dataset.ok;b.textContent='Scollega'}},5000)}};
 $('sf').onsubmit=async e=>{e.preventDefault();syErr();const go=$('sy-go');if(go.disabled)return;go.disabled=true;const tx=go.textContent;go.textContent='Un momento…';
@@ -556,7 +561,7 @@ $('sf').onsubmit=async e=>{e.preventDefault();syErr();const go=$('sy-go');if(go.
   if(old)try{ls.s('prima',old)}catch{}
   await idb('readwrite',s=>s.put(key,'key'));ls.s('c',c);SY.last=Date.now();ls.s('last',SY.last);$('sf').reset();$('sdlg').close();setSt('ok');toast('Dispositivo collegato');later(300)}
  catch(x){syErr(typeof x==='string'?x:errT(x));go.textContent=tx}finally{go.disabled=false}};
-(async()=>{const c=ls.g('c');syUI();if(!c)return;try{const k=await idb('readonly',s=>s.get('key'));if(!k)throw 0;SY.c=c;SY.key=k;SY.last=ls.g('last')||0;SY.st='ok';syUI();syncNow()}catch{toast('Sincronizzazione da ricollegare: vai in Movimenti.')}})();
+(async()=>{const c=ls.g('c');syUI();if(!c)return;try{const k=await idb('readonly',s=>s.get('key'));if(!k)throw 0;SY.c=c;SY.key=k;SY.last=ls.g('last')||0;SY.st='ok';syUI();syncNow()}catch{toast('Sincronizzazione da ricollegare: vai in Impostazioni.')}})();
 
 /* comandi */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(b.id==='hx'){S.hx=!S.hx;R.home();$('hx')?.focus({preventScroll:true})}else if(d.do==='imp')imp();else if(d.do)open(d.do);else if(d.go)location.hash=d.go;else if(d.tx)open('tx',d.tx);else if(d.delc)open('delcat',d.delc);else if(d.cat)open('cat',d.cat);else if(d.goal)open('goal',d.goal);else if(d.sub)open('sub',d.sub);else if(d.loan)open('loan',d.loan);else if(d.cfg)open('conto',S.cfg.conto?'conto':'');else if(d.add)open('move','+'+d.add);else if(d.take)open('move','-'+d.take);else if(d.pay)pay(d.pay)});
