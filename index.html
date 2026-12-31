@@ -50,7 +50,7 @@ input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--b
 nav{position:fixed;z-index:8;top:0;bottom:0;left:0;background:var(--panel);border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:6px;overflow-y:auto;overscroll-behavior:contain;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))}
 nav a{flex:none;min-height:50px;display:grid;align-items:center;padding:6px 16px;color:var(--soft);text-decoration:none;font:500 var(--t3) var(--ff);border-radius:8px}
 nav a[aria-current]{background:var(--btn);color:#fff}
-nav .ing{display:flex;gap:8px;justify-content:flex-start;padding-right:6px}.ing svg{flex:none;width:20px;height:20px}#bar{display:none}#shade{position:fixed;z-index:7;inset:0;background:#0006}
+nav .ing{margin-top:auto;width:52px;min-height:52px;padding:0;place-items:center}.ing svg{width:27px;height:27px}#bar{display:none}#shade{position:fixed;z-index:7;inset:0;background:#0006}
 /* iPhone, anche in orizzontale: menu ad hamburger */
 @media(max-width:699px),(max-height:499px){
 #bar{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:6;background:var(--bg);color:var(--ink);font:700 var(--t3) var(--ff);padding:calc(4px + env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-left,0px)) 4px}
@@ -104,7 +104,6 @@ main{padding-block:20px}section{display:grid;gap:16px}
  <div class="cols" style="gap:10px"><input id="s-q" type="search" placeholder="Cerca in tutti i mesi" aria-label="Cerca"><select id="s-c" aria-label="Categoria"></select></div>
  <div id="recat" class="panel" hidden><h2>Nuove categorie</h2><p id="rct" style="margin:6px 0 12px"></p><div class="row" style="justify-content:flex-start"><button class="p" id="rcy">Sposta</button><button id="rcn" style="background:var(--bg)">Lascia così</button></div></div>
  <div id="txs"></div>
- <div class="panel"><h2>Copia di sicurezza</h2><p id="sy-no" class="soft" style="margin:6px 0 12px">I dati sono solo su questo dispositivo. Salva ogni tanto una copia su iCloud Drive.</p><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="p" id="bk">Salva copia</button><button class="p" id="rs">Ripristina</button><input type="file" id="rf" accept=".json,application/json" hidden></div></div>
 </section>
 
 <section id="v-budget" hidden>
@@ -132,12 +131,13 @@ main{padding-block:20px}section{display:grid;gap:16px}
  <div class="panel" id="sy-p"><h3>Sincronizzazione</h3>
   <div id="sy-off"><p class="soft" style="margin:6px 0 12px">Tieni uguali iPhone e iPad. I dati vengono cifrati qui, prima di partire, e salvati nel tuo spazio privato su GitHub.</p><button class="p" id="sy-open">Collega questo dispositivo</button></div>
   <div id="sy-on" hidden><p id="sy-st" class="soft" role="status" style="margin:6px 0 12px"></p><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="p" id="sy-now">Sincronizza ora</button><button class="p" id="sy-copy">Collega l'altro dispositivo</button><button class="q red" id="sy-stop">Scollega</button></div><p class="sm soft" style="margin-top:10px">"Collega l'altro dispositivo" copia un codice con la chiave: incollalo solo nella tua app, mai in chat o in un messaggio.</p></div></div>
+ <div class="panel"><h3>Copia di sicurezza</h3><p id="sy-no" class="soft" style="margin:6px 0 12px">I dati sono solo su questo dispositivo. Salva ogni tanto una copia su iCloud Drive.</p><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="p" id="bk">Salva copia</button><button class="p" id="rs">Ripristina</button><input type="file" id="rf" accept=".json,application/json" hidden></div></div>
 </section>
 </main>
 
 <button id="fab" class="p" data-do="tx">+ Movimento</button>
 <div id="shade" hidden></div>
-<nav id="nav" aria-label="Sezioni"><a href="#home">Home</a><a href="#mese">Mese</a><a href="#movimenti">Movimenti</a><a href="#obiettivi">Obiettivi</a><a href="#scadenze">Abbonamenti</a><a href="#prestiti">Prestiti e Finanziamenti</a><a href="#budget">Budget</a><a href="#impostazioni" class="ing"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M10.40 5.08L10.54 2.21L13.46 2.21L13.60 5.08L15.76 5.98L17.89 4.04L19.96 6.11L18.02 8.24L18.92 10.40L21.79 10.54L21.79 13.46L18.92 13.60L18.02 15.76L19.96 17.89L17.89 19.96L15.76 18.02L13.60 18.92L13.46 21.79L10.54 21.79L10.40 18.92L8.24 18.02L6.11 19.96L4.04 17.89L5.98 15.76L5.08 13.60L2.21 13.46L2.21 10.54L5.08 10.40L5.98 8.24L4.04 6.11L6.11 4.04L8.24 5.98Z"/><circle cx="12" cy="12" r="3.1"/></svg><span>Impostazioni</span></a></nav>
+<nav id="nav" aria-label="Sezioni"><a href="#home">Home</a><a href="#mese">Mese</a><a href="#movimenti">Movimenti</a><a href="#obiettivi">Obiettivi</a><a href="#scadenze">Abbonamenti</a><a href="#prestiti">Prestiti e Finanziamenti</a><a href="#budget">Budget</a><a href="#impostazioni" class="ing" aria-label="Impostazioni" title="Impostazioni"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M10.40 5.08L10.54 2.21L13.46 2.21L13.60 5.08L15.76 5.98L17.89 4.04L19.96 6.11L18.02 8.24L18.92 10.40L21.79 10.54L21.79 13.46L18.92 13.60L18.02 15.76L19.96 17.89L17.89 19.96L15.76 18.02L13.60 18.92L13.46 21.79L10.54 21.79L10.40 18.92L8.24 18.02L6.11 19.96L4.04 17.89L5.98 15.76L5.08 13.60L2.21 13.46L2.21 10.54L5.08 10.40L5.98 8.24L4.04 6.11L6.11 4.04L8.24 5.98Z"/><circle cx="12" cy="12" r="3.1"/></svg></a></nav>
 <div id="toast" role="status" hidden><span class="g" id="tt"></span><button id="tu">Annulla</button></div>
 
 <style>
