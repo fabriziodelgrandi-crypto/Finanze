@@ -50,22 +50,25 @@ input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--b
 nav{position:fixed;z-index:8;top:0;bottom:0;left:0;background:var(--panel);border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:6px;overflow-y:auto;overscroll-behavior:contain;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))}
 nav a{flex:none;min-height:50px;display:grid;align-items:center;padding:6px 16px;color:var(--soft);text-decoration:none;font:500 var(--t3) var(--ff);border-radius:8px}
 nav a[aria-current]{background:var(--btn);color:#fff}
-nav .ing{margin-top:auto;width:52px;min-height:52px;padding:0;place-items:center}.ing svg{width:27px;height:27px}#bar{display:none}#shade{position:fixed;z-index:7;inset:0;background:#0006}
-/* iPhone, anche in orizzontale: menu ad hamburger */
+@media(max-width:699px),(max-height:499px){nav#nav .ing{display:none}}@media(min-width:700px) and (min-height:500px){#gear{display:none!important}}#gear{display:grid;place-items:center;width:44px;height:44px;flex:none;color:var(--ink);border-radius:50%}#gear svg{width:25px;height:25px}#gear[aria-current]{background:#0a72c41f;color:#0a5ea8}nav .ing{justify-content:center;margin-top:auto;width:52px;min-height:52px;padding:0;place-items:center}nav .ing svg{width:27px;height:27px}#bar{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:6;color:var(--ink);font:700 var(--t3) var(--ff)}
+nav a{display:flex;gap:12px}nav a svg{width:24px;height:24px;flex:none}
+#sub{padding-top:20px}#sub .row{min-height:44px}#sbl{margin-top:14px}#sbl a{display:grid;place-items:center;min-height:44px;border-radius:8px;background:#0b2f5514;color:var(--ink);text-decoration:none;text-align:center}#sbl a[aria-current]{background:var(--btn);color:#fff}
+/* iPhone, anche in orizzontale: barra in basso */
 @media(max-width:699px),(max-height:499px){
-#bar{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:6;background:var(--bg);color:var(--ink);font:700 var(--t3) var(--ff);padding:calc(4px + env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-left,0px)) 4px}
-#bar button{background:none;color:var(--ink);width:48px;min-height:48px;padding:0;display:grid;place-items:center}
-nav{width:min(300px,82vw);transform:translateX(-102%);visibility:hidden;transition:transform .2s,visibility .2s}
-nav a{color:var(--ink);min-height:54px}nav.open{transform:none;visibility:visible;box-shadow:0 0 40px #0009}}
+#bar{padding:calc(4px + env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) 4px max(16px,env(safe-area-inset-left,0px))}
+nav#nav{top:auto;left:12px;right:12px;bottom:max(12px,calc(env(safe-area-inset-bottom,0px) - 8px));margin:auto;max-width:520px;height:66px;padding:5px;border:0;border-radius:24px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;overflow:visible;background:#ffffffe0;box-shadow:0 10px 34px #0b2f5540,inset 0 0 0 1px #fff}
+nav#nav a{flex-direction:column;justify-content:center;gap:2px;min-height:0;padding:0;border-radius:19px;color:#454d59;font:500 12px var(--ff)}nav#nav a[aria-current]{background:#0a72c41f;color:#0a5ea8;font-weight:700}}
+@media(max-height:499px){nav#nav{height:52px;bottom:6px}nav#nav a{flex-direction:row;gap:6px}nav#nav a svg{width:20px;height:20px}}
 #fab{position:fixed;z-index:5;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));min-height:52px;border-radius:26px;padding:0 22px;box-shadow:0 4px 14px #0005}
 #msg{background:var(--btn);color:#fff;padding:10px 0}
 #toast{position:fixed;z-index:9;left:16px;right:16px;bottom:calc(90px + env(safe-area-inset-bottom,0px));margin:auto;max-width:460px;background:#12100e;color:#fff;border:1px solid #57504a;border-radius:10px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px}
 #toast button{background:#fff;color:#12100e}
 @media(min-width:700px) and (min-height:500px){body{padding-left:calc(184px + env(safe-area-inset-left,0px))}
-nav{width:calc(184px + env(safe-area-inset-left,0px))}#shade{display:none}#fab{right:24px}#toast{left:calc(200px + env(safe-area-inset-left,0px))}}
+nav{width:calc(184px + env(safe-area-inset-left,0px))}#fab{right:24px}#toast{left:calc(200px + env(safe-area-inset-left,0px))}}
 </style>
-<div id="bar"><button id="burger" aria-label="Apri il menu" aria-expanded="false" aria-controls="nav"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><span class="g">Le mie finanze</span><button id="cloud" hidden aria-label="Sincronizzazione"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.500 4.500 0 01-.5-8.970A6 6 0 0118 10.500a3.800 3.800 0 01-.5 7.500z"/></svg></button><button id="plus" data-do="tx" aria-label="Aggiungi un movimento"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button></div>
+<div id="bar"><span class="g">Le mie finanze</span><button id="cloud" hidden aria-label="Sincronizzazione"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.500 4.500 0 01-.5-8.970A6 6 0 0118 10.500a3.800 3.800 0 01-.5 7.500z"/></svg></button><a id="gear" href="#impostazioni" aria-label="Impostazioni"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M10.40 5.08L10.54 2.21L13.46 2.21L13.60 5.08L15.76 5.98L17.89 4.04L19.96 6.11L18.02 8.24L18.92 10.40L21.79 10.54L21.79 13.46L18.92 13.60L18.02 15.76L19.96 17.89L17.89 19.96L15.76 18.02L13.60 18.92L13.46 21.79L10.54 21.79L10.40 18.92L8.24 18.02L6.11 19.96L4.04 17.89L5.98 15.76L5.08 13.60L2.21 13.46L2.21 10.54L5.08 10.40L5.98 8.24L4.04 6.11L6.11 4.04L8.24 5.98Z"/><circle cx="12" cy="12" r="3.1"/></svg></a><button id="plus" data-do="tx" aria-label="Aggiungi un movimento"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button></div>
 <div id="msg" role="status" hidden><div class="w" id="msgt"></div></div>
+<div id="sub" class="w" hidden><div class="row"><h2 id="sbt"></h2><button class="p" id="sbn"></button></div><div class="seg" id="sbl" role="navigation" aria-label="Parti della sezione"></div></div>
 <header id="top"><div class="w">
  <div class="row"><button id="prev" aria-label="Mese precedente">‹</button><h1 id="mlabel">Le mie finanze</h1><button id="next" aria-label="Mese successivo">›</button></div>
  <div id="hero" class="big"><div><p class="soft" id="ball">Saldo del mese</p><div id="bal">–</div><p class="sm soft" id="bals"></p>
@@ -100,8 +103,6 @@ main{padding-block:20px}section{display:grid;gap:16px}
 </section>
 
 <section id="v-valuta" hidden>
- <h2>Piano</h2>
- <div class="seg" id="pt" role="radiogroup" aria-label="Parte del piano" style="grid-template-columns:1fr 1fr"><label><input type="radio" name="pt" value="s" checked><span>Strategia</span></label><label><input type="radio" name="pt" value="v"><span>Valutazione</span></label></div>
  <p class="panel sm" id="ppr" style="padding:12px 18px"><b>In prova.</b> Questa pagina legge i tuoi dati, ma non cambia saldo, movimenti e pagamenti.</p>
  <div id="ps" style="display:grid;gap:16px"></div>
  <div class="cols" id="pv" hidden><div style="display:grid;gap:16px"><div class="panel"><div class="seg" id="vt" role="radiogroup" aria-label="Come paghi" style="grid-template-columns:1fr 1fr">
@@ -121,27 +122,22 @@ main{padding-block:20px}section{display:grid;gap:16px}
 </section>
 
 <section id="v-budget" hidden>
- <div class="row"><h2>Budget mensile</h2><button class="p" data-do="cat">Nuova categoria</button></div>
  <div class="panel" id="btot"></div><div class="panel list" id="buds"></div>
 </section>
 
 <section id="v-obiettivi" hidden>
- <div class="row"><h2>Obiettivi di risparmio</h2><button class="p" data-do="goal">Nuovo obiettivo</button></div>
  <div class="cols" id="goals"></div><p class="sm soft">Quello che metti da parte qui non conta come spesa del mese.</p>
 </section>
 
 <section id="v-scadenze" hidden>
- <div class="row"><h2>Abbonamenti</h2><button class="p" data-do="sub">Nuovo abbonamento</button></div>
  <div class="panel" id="stot"></div><p class="sm soft">Alla data prevista l'app registra da sola la spesa e la toglie dal conto. Usa "Segna pagato" solo se paghi prima.</p><div id="subs" style="display:grid;gap:12px"></div>
 </section>
 
 <section id="v-prestiti" hidden>
- <div class="row" style="flex-wrap:wrap"><h2>Prestiti e Finanziamenti</h2><button class="p" data-do="loan">Nuovo prestito</button></div>
  <div class="panel" id="ltot"></div><p class="sm soft">Alla data di ogni rata l'app registra da sola la spesa e la toglie dal conto.</p><div class="cols" id="loans"></div>
 </section>
 
 <section id="v-klarna" hidden>
- <div class="row"><h2>Klarna</h2><button class="p" data-do="kl">Nuovo acquisto</button></div>
  <div class="panel" id="ktot"></div><p class="sm soft">Alla data di ogni rata l'app registra da sola la spesa e la toglie dal conto.</p><div class="panel" id="knx" hidden></div><div class="cols" id="kls"></div>
 </section>
 
@@ -155,8 +151,7 @@ main{padding-block:20px}section{display:grid;gap:16px}
 </main>
 
 <button id="fab" class="p" data-do="tx">+ Movimento</button>
-<div id="shade" hidden></div>
-<nav id="nav" aria-label="Sezioni"><a href="#home">Home</a><a href="#valuta">Piano</a><a href="#mese">Mese</a><a href="#movimenti">Movimenti</a><a href="#obiettivi">Obiettivi</a><a href="#scadenze">Abbonamenti</a><a href="#prestiti">Prestiti e Finanziamenti</a><a href="#klarna">Klarna</a><a href="#budget">Budget</a><a href="#impostazioni" class="ing" aria-label="Impostazioni" title="Impostazioni"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M10.40 5.08L10.54 2.21L13.46 2.21L13.60 5.08L15.76 5.98L17.89 4.04L19.96 6.11L18.02 8.24L18.92 10.40L21.79 10.54L21.79 13.46L18.92 13.60L18.02 15.76L19.96 17.89L17.89 19.96L15.76 18.02L13.60 18.92L13.46 21.79L10.54 21.79L10.40 18.92L8.24 18.02L6.11 19.96L4.04 17.89L5.98 15.76L5.08 13.60L2.21 13.46L2.21 10.54L5.08 10.40L5.98 8.24L4.04 6.11L6.11 4.04L8.24 5.98Z"/><circle cx="12" cy="12" r="3.1"/></svg></a></nav>
+<nav id="nav" aria-label="Sezioni"><a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</a><a href="#mese"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Mese</a><a href="#movimenti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"/></svg>Movimenti</a><a href="#scadenze"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Pagamenti</a><a href="#valuta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/></svg>Piano</a><a href="#impostazioni" class="ing" aria-label="Impostazioni" title="Impostazioni"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M10.40 5.08L10.54 2.21L13.46 2.21L13.60 5.08L15.76 5.98L17.89 4.04L19.96 6.11L18.02 8.24L18.92 10.40L21.79 10.54L21.79 13.46L18.92 13.60L18.02 15.76L19.96 17.89L17.89 19.96L15.76 18.02L13.60 18.92L13.46 21.79L10.54 21.79L10.40 18.92L8.24 18.02L6.11 19.96L4.04 17.89L5.98 15.76L5.08 13.60L2.21 13.46L2.21 10.54L5.08 10.40L5.98 8.24L4.04 6.11L6.11 4.04L8.24 5.98Z"/><circle cx="12" cy="12" r="3.1"/></svg></a></nav>
 <div id="toast" role="status" hidden><span class="g" id="tt"></span><button id="tu">Annulla</button></div>
 
 <style>
@@ -197,12 +192,13 @@ input,select{background-color:#ffffffa8}
 #bar{background:#ffffff8c;border-bottom:1px solid #ffffffb0;box-shadow:0 4px 20px #0b2f5514}
 #fab{background:linear-gradient(180deg,#1a7fd0e6,#0a6ab8e0);box-shadow:0 10px 28px #0a72c44d,inset 0 1px 0 #ffffff8c,inset 0 0 0 1px #ffffff47}
 nav{background:#ffffff8c;border-right:1px solid #ffffffc0;box-shadow:0 0 40px #0b2f5526}
-dialog{background:#ffffffd1;box-shadow:var(--gl),0 20px 60px #0b2f5540}dialog::backdrop,#shade{background:#0b2f5538}
+dialog{background:#ffffffd1;box-shadow:var(--gl),0 20px 60px #0b2f5540}dialog::backdrop{background:#0b2f5538}
 #bar #cloud{width:40px;min-height:44px;padding:0;display:grid;place-items:center;background:none;color:var(--acc);position:relative}#bar #cloud[hidden]{display:none}#cloud::after{content:'';position:absolute;right:5px;bottom:9px;width:9px;height:9px;border-radius:9px;background:#12855a;border:2px solid #fff}#cloud[data-s=run]::after{background:#0a72c4}#cloud[data-s=wait]::after{background:#8a93a0}#cloud[data-s=err]::after{background:#c4202f}
 #bar #plus{display:grid;place-items:center;padding:0;flex:none;width:44px;min-height:44px;height:44px;border-radius:50%;margin-right:8px;color:#fff;background:linear-gradient(180deg,#1a7fd0,#0a6ab8);box-shadow:0 4px 14px #0a72c44d,inset 0 1px 0 #ffffff80}
 #fab{display:none}body{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}#toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+@media(max-width:699px),(max-height:499px){body{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}#toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
 /* iPad: stessa riga del titolo, senza menu */
-@media(min-width:700px) and (min-height:500px){#bar{display:flex;align-items:center;position:sticky;top:0;z-index:6;font:700 var(--t3) var(--ff);padding:calc(8px + env(safe-area-inset-top,0px)) max(4vw,calc((100% - 1100px)/2 + 4vw)) 8px}#burger{display:none}#bar #plus{margin:0}}
+@media(min-width:700px) and (min-height:500px){#bar{display:flex;align-items:center;position:sticky;top:0;z-index:6;font:700 var(--t3) var(--ff);padding:calc(8px + env(safe-area-inset-top,0px)) max(4vw,calc((100% - 1100px)/2 + 4vw)) 8px}#bar #plus{margin:0}}
 .crow{display:flex;align-items:center;gap:6px;border-bottom:1px solid #0b2f5518}.crow .item{border:0;flex:1}.cest{width:44px;flex:none;background:none;padding:0;display:grid;place-items:center;color:var(--soft)}button.cest:hover,button.cest:active{color:var(--red)}#buds{padding-right:8px}
 button.p.danger{background:linear-gradient(180deg,#d5303f,#b01b29);box-shadow:0 4px 14px #c4202f40,inset 0 1px 0 #ffffff80}
 dialog button:not(.p):not(.q),.seg :not(:checked)+span{background:#0b2f5514}
@@ -439,7 +435,7 @@ const valutaV=()=>{const q=leggiV(),c=S.cfg.conto;$('v-al').textContent={u:'Prez
  <details class="panel" id="vd"${$('vd')?.open?' open':''}><summary style="font:700 var(--t3) var(--ff);cursor:pointer;min-height:44px;line-height:44px">Il conto mese per mese</summary><p class="sm soft">Il punto più basso del mese, con e senza questa spesa</p><div class="list">${r.L.slice(0,12).map((x,i)=>`<div class="item"><span class="g">${fmt(Z.pay[i],{day:'numeric',month:'short',year:'numeric'})}<span class="sm soft" style="display:block">senza: ${M$(Z.L[i])}</span></span><strong class="${!hid&&x<Z.F?'red':!hid&&x>=N.R?'verde':''}">${M$(x)}</strong></div>`).join('')}</div><p class="sm soft" style="margin-top:10px">È una stima sui tuoi dati, non una garanzia: un imprevisto può cambiarla.</p></details>`;
  if(attivo)$('vadd').onclick=()=>{const k={u:'tx',k:'kl',s:'sub',l:'loan'}[q.t];open(k);if(!$('dlg').open)return;const set=(i,x)=>{const e=$('f-'+i);if(e&&x){e.value=x;e.dispatchEvent(new Event(e.tagName==='SELECT'?'change':'input',{bubbles:true}))}};set('n',$('v-n').value.trim());set('a',cx(q.a));if(q.t==='s')set('f',String(q.f));if(q.t==='l'){const d=mAdd(today().slice(0,7),1),z=mAdd(d,q.n-1),g=+today().slice(8),y=m=>m+'-'+p2(Math.min(g,days(m)));set('from',y(d));set('to',y(z));set('cap',q.cap?cx(q.cap):'')}}};
 const R={
-valuta(){const v=document.querySelector('[name=pt]:checked').value==='v';$('ppr').hidden=attivo;$('ps').hidden=v;$('pv').hidden=!v;v?valutaV():strategia()},
+valuta(){const v=!!S.pv;$('ppr').hidden=attivo;$('ps').hidden=v;$('pv').hidden=!v;v?valutaV():strategia()},
 home(){const c=S.cfg.conto,t=today(),pd=payDay(),due=dueTo(pd.next),D=due.reduce((s,x)=>s+x.a,0);
  if(!S.ready)$('hh').innerHTML='<div class="blu onda solo"><p>Carico i tuoi dati…</p></div>';
  else if(!c)$('hh').innerHTML='<div class="blu onda solo"><div class="hs">Sul conto</div><div class="hn" style="margin:4px 0 8px">Quanto hai adesso?</div><p>Scrivi il saldo una volta: l\'app lo aggiorna con i movimenti, toglie i pagamenti in arrivo e ti dice quanto puoi spendere fino allo stipendio.</p><button class="wb" data-cfg="1" style="margin-top:14px">Scrivi il saldo</button></div>';
@@ -479,12 +475,16 @@ klarna(){const l=klL(),on=l.filter(k=>k.nx.length),t=today(),N=on.flatMap(k=>k.n
  $('ktot').innerHTML=f?`<div class="row"><span>Restano da pagare</span><strong class="imp">${E(L)}</strong></div><p class="sm soft">Prossima rata: ${E(f.a)} per ${esc(f.k.n)}, ${st(f.d)}.</p>`:l.length?'<p>Hai finito di pagare tutto.</p>':'<p>Aggiungi un acquisto con il totale: l\'app lo divide in 3 rate, una ogni 30 giorni, e tu puoi correggere importi e date.</p>';
  $('knx').hidden=on.length<2;$('knx').innerHTML='<h3>Prossimi pagamenti</h3><div class="list">'+N.map(q=>`<div class="item"><span class="g"><b>${esc(q.k.n)}</b><span class="sm soft">${q.i+1}ª rata, ${st(q.d)}</span></span><strong>${E(q.a)}</strong></div>`).join('')+'</div>';
  $('kls').innerHTML=l.map(k=>`<div class="panel"><div class="row">${pico(k)}<h3 class="g">${esc(k.n)}</h3><button class="q" data-kl="${esc(k.id)}">Modifica</button></div>${k.nx.length?`<div class="imp">${E(k.left)}</div><p class="soft">da pagare su ${E(k.tot)}</p>`:`<p class="soft"><b>Finito di pagare.</b> ${E(k.sum)} in tutto.</p>`}<div class="bar"><i style="width:${(k.sum-k.left)/k.sum*100}%"></i></div><div class="list" style="margin-top:8px">${k.R.map(q=>{const w=`<span class="g"><b>${q.i+1}ª rata</b><span class="sm soft">${q.x?'Pagata il '+dName(q.x.d):q.ok?'Già pagata':st(q.d)[0].toUpperCase()+st(q.d).slice(1)}</span></span><strong class="${q.ok?'verde':''}">${q.ok?'✓ ':''}${E(q.a)}</strong>`;return q.x?`<button class="item" data-tx="${esc(q.x.id)}">${w}</button>`:`<div class="item">${w}</div>`}).join('')}</div>${k.sum!==k.tot?`<p class="sm red" style="margin-top:8px">Le rate fanno ${E(k.sum)}, ma il totale è ${E(k.tot)}. Tocca Modifica per correggere.</p>`:''}${k.nx.length?`<button class="p" style="margin-top:10px" data-kpay="${esc(k.id)}">Segna pagata la ${k.nx[0].i+1}ª rata</button>`:''}</div>`).join('')}};
+/* cinque sezioni; le altre schede stanno dentro, con i pulsanti in alto */
+const SEZ={mese:['Mese',[['mese','Andamento'],['budget','Budget']]],scadenze:['Pagamenti',[['scadenze','Abbonamenti'],['prestiti','Prestiti'],['klarna','Klarna']]],valuta:['Piano',[['valuta','Strategia'],['valutazione','Valutazione'],['obiettivi','Obiettivi']]]},NUO={budget:['cat','Nuova categoria'],scadenze:['sub','Nuovo'],prestiti:['loan','Nuovo'],klarna:['kl','Nuovo acquisto'],obiettivi:['goal','Nuovo']};
+const schede=()=>{const h=S.pv?'valutazione':S.v,k=Object.keys(SEZ).find(k=>SEZ[k][1].some(x=>x[0]===h)),z=SEZ[k],n=NUO[h];for(const a of document.querySelectorAll('#nav a,#bar a'))a.toggleAttribute('aria-current',a.hash==='#'+(k||S.v));
+ $('sub').hidden=!z;if(!z)return;$('sbt').textContent=z[0];$('sbn').hidden=!n;if(n){$('sbn').dataset.do=n[0];$('sbn').textContent=n[1]}if($('sbl').dataset.h!==h){$('sbl').dataset.h=h;$('sbl').style.gridTemplateColumns=`repeat(${z[1].length},minmax(0,1fr))`;$('sbl').innerHTML=z[1].map(([i,t])=>`<a href="#${i}"${i===h?' aria-current="page"':''}>${t}</a>`).join('')}};
 const draw=()=>{const cm=per(today());if(!S.nav)S.m=cm;const l=txs(S.m),i=sum(l,'e'),u=sum(l,'u'),mx=all().reduce((a,x)=>x.d>a?x.d:a,''),last=mx&&per(mx)>cm?per(mx):cm,A0=pst(S.m),Z0=pend(S.m),cal=A0.endsWith('-01')&&Z0.slice(0,7)===S.m;
  $('mlabel').innerHTML=mName(S.m)+(cal?'':`<span class="sm soft" style="display:block">${fmt(A0,{day:'numeric',month:'short'})} – ${fmt(Z0,{day:'numeric',month:'short'})}</span>`);$('next').disabled=S.m>=last;$('hero').hidden=S.v!=='mese';$('prev').parentNode.hidden=S.v==='obiettivi'||S.v==='scadenze'||S.v==='prestiti'||S.v==='klarna'||S.v==='valuta'||S.v==='home'||S.v==='impostazioni';$('top').hidden=$('prev').parentNode.hidden;
  if(S.ready){const ora=S.m===cm,sb=ora?conto():S.m<cm?contoAl(Z0):null;$('ball').textContent=sb===null&&S.cfg.conto?'Entrate meno uscite':'Saldo del mese';$('bals').textContent=sb!==null?(ora?'sul conto oggi':'sul conto il '+dName(Z0)):S.cfg.conto&&S.m<cm?'Non conosco il saldo del conto di allora':'';if(sb===null)$('bal').textContent=E(i-u);else $('bal').innerHTML=M$(sb);$('in').textContent=E(i);$('out').textContent=E(u);
  const bc=cats().filter(c=>c.k==='u'&&!c.x&&c.b),B=bc.reduce((s,c)=>s+c.b,0),U=l.reduce((s,t)=>s+(t.t==='u'&&bc.some(c=>c.id===t.c)?t.a:0),0),r=gap(today(),Z0)+1;
  $('hint').textContent=!B?'':B<U?`Hai superato il budget di ${E(U-B)}.`:S.m===cm?`Nel budget restano ${E(B-U)}, cioè ${E(Math.floor((B-U)/r))} al giorno.`:`Sotto il budget di ${E(B-U)}.`;}
- $('fab').hidden=false;for(const v in R)$('v-'+v).hidden=v!==S.v;for(const a of $('nav').children)a.toggleAttribute('aria-current',a.hash==='#'+S.v);
+ $('fab').hidden=false;for(const v in R)$('v-'+v).hidden=v!==S.v;schede();
  if(S.v==='movimenti'){const s=$('s-c'),o='<option value="">Tutte le categorie</option>'+cats().filter(c=>c.x!==2).map(c=>`<option value="${esc(c.id)}">${esc(c.n)}</option>`).join('');if(s.dataset.o!==o){const x=s.value;s.innerHTML=o;s.dataset.o=o;s.value=x}}
  R[S.v]();if(S.v==='mese')chart()};
 const ro=new ResizeObserver(()=>S.v==='mese'&&chart());ro.observe($('ch'));
@@ -659,13 +659,6 @@ $('exp').onclick=async()=>{const r=all().sort((a,b)=>a.d<b.d?-1:1).map(t=>[t.d.s
 
 $('rcy').onclick=async()=>{const l=recat();if(!l.length||!guard())return;const go=f=>putMany(l.map(x=>[x.t.id,x.t.d,{...clean(x.t),c:f(x)}]));$('rcy').disabled=true;try{await go(x=>x.c);toast(l.length===1?'1 movimento spostato':l.length+' movimenti spostati',()=>go(x=>x.t.c))}catch{}$('rcy').disabled=false};
 $('rcn').onclick=()=>{skip=true;try{localStorage.setItem('fin-ui:recat2','1')}catch{}draw()};
-/* menu su iPhone */
-const small=matchMedia('(max-width:699px),(max-height:499px)');
-const menu=o=>{o=o&&small.matches;$('nav').classList.toggle('open',o);$('nav').inert=small.matches&&!o;$('shade').hidden=!o;$('burger').setAttribute('aria-expanded',o);document.body.style.overflow=o?'hidden':''};
-$('burger').onclick=()=>{menu(true);$('nav').querySelector('[aria-current]')?.focus({preventScroll:true})};
-$('shade').onclick=()=>menu(false);$('nav').addEventListener('click',e=>e.target.closest('a')&&menu(false));
-addEventListener('keydown',e=>{if(e.key==='Escape'&&$('nav').classList.contains('open')){menu(false);$('burger').focus()}});
-small.addEventListener('change',()=>menu(false));menu(false);
 /* copia di sicurezza */
 $('bk').onclick=()=>saveFile('finanze-copia-'+today()+'.json',JSON.stringify({app:'finanze',v:1,dati:store.dump()}),'application/json').then(()=>toast('Copia pronta')).catch(e=>e?.name!=='AbortError'&&toast('Copia non salvata: riprova.'));
 $('rs').onclick=()=>$('rf').click();
@@ -749,7 +742,7 @@ v.addEventListener('keydown',e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k
 $('dp').onclick=()=>pick(dayset().filter(d=>d<S.d).at(-1)||S.d);$('dx').onclick=()=>pick(dayset().find(d=>d>S.d)||S.d);$('dc').onclick=()=>pick(0)}
 $('v-valuta').addEventListener('input',()=>R.valuta());
 $('s-q').oninput=$('s-c').onchange=()=>R.movimenti();
-const route=()=>{const v=location.hash.slice(1);S.v=v in R?v:'home';draw();scrollTo(0,0)};addEventListener('hashchange',route);
+const route=()=>{const v=location.hash.slice(1);S.pv=v==='valutazione';S.v=S.pv?'valuta':v in R?v:'home';draw();scrollTo(0,0)};addEventListener('hashchange',route);
 
 const boot=async d=>{if(d?.m){S.m=d.m;S.nav=1}route();const wait=setTimeout(()=>note('I dati ci mettono più del solito ad arrivare. Resto in attesa.'),10000);
  const no=t=>{clearTimeout(wait);note(t);$('hint').textContent=''};
